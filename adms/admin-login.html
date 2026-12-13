@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Admin - SMAN 1 Porong CBT</title>
+  <link rel="icon" href="../smanip.png">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --bg-canvas: #f3f2ff;
+      --card-cream: #fcfbf7;
+      --indigo: #5e50d6;
+      --navy: #090e2c;
+      --mint: #5ee6ad;
+      --lime: #dcf663;
+      --pink: #fa9be0;
+      --sky: #9ad8ff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, #dfdafe 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, #d9f3ff 0%, transparent 45%),
+        var(--bg-canvas);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: var(--text-main);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card-cream);
+      border-radius: 34px;
+      overflow: hidden;
+      box-shadow: 0 28px 60px -15px rgba(30, 27, 75, 0.16);
+      border: 2px solid #ffffff;
+      position: relative;
+    }
+
+    .card-header-art {
+      background: linear-gradient(135deg, #6253df 0%, #4c3dc2 100%);
+      padding: 26px 28px 22px;
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .art-circle-1 {
+      position: absolute;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: var(--lime);
+      opacity: 0.22;
+      top: -35px;
+      right: -25px;
+    }
+
+    .art-circle-2 {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--pink);
+      opacity: 0.28;
+      bottom: -20px;
+      right: 70px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--lime);
+      color: var(--navy);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .card-header-art h2 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .card-header-art p {
+      font-size: 0.82rem;
+      opacity: 0.9;
+    }
+
+    .card-body {
+      padding: 24px 28px 16px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 13px 42px 13px 16px;
+      border-radius: 16px;
+      border: 2px solid #e2e8f0;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--navy);
+      outline: none;
+      transition: all 0.22s ease;
+    }
+
+    .input-wrap input:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 4px rgba(94, 80, 214, 0.14);
+    }
+
+    .input-wrap i {
+      position: absolute;
+      right: 15px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      margin-top: 6px;
+      padding: 14px 20px;
+      border-radius: 9999px;
+      background: var(--navy);
+      color: #ffffff;
+      border: none;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 12px 24px -8px rgba(9, 14, 44, 0.45);
+    }
+
+    button[type="submit"]:hover:not(:disabled) {
+      background: var(--indigo);
+      transform: translateY(-2px);
+    }
+
+    button[type="submit"]:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    #alert {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      min-height: 20px;
+    }
+
+    .mascot-peeker {
+      width: 100%;
+      line-height: 0;
+      margin-top: 6px;
+    }
+
+    .back-pill {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--indigo);
+      padding: 9px 18px;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(30, 27, 75, 0.08);
+      transition: transform 0.2s ease;
+    }
+
+    .back-pill:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+
+  <form id="loginForm" class="login-card">
+    <div class="card-header-art">
+      <div class="art-circle-1"></div>
+      <div class="art-circle-2"></div>
+      <span class="badge-pill"><i class="fas fa-shield-halved"></i> Area Operator</span>
+      <h2>Login Admin</h2>
+      <p>Masuk untuk mengelola ruang ujian SMAN 1 Porong</p>
+    </div>
+
+    <div class="card-body">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <div class="input-wrap">
+          <input type="text" id="username" placeholder="Masukkan username admin" required />
+          <i class="fas fa-user"></i>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <input type="password" id="password" placeholder="Masukkan password" required />
+          <i class="fas fa-eye" id="togglePassword" title="Lihat Password"></i>
+        </div>
+      </div>
+
+      <button type="submit">Login Sekarang <i class="fas fa-arrow-right"></i></button>
+      <div id="alert"></div>
+    </div>
+
+    <div class="mascot-peeker">
+      <svg viewBox="0 0 400 105" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 68C55 32 125 20 200 20C275 20 345 32 400 68V105H0V68Z" fill="#5ee6ad"/>
+        <ellipse cx="168" cy="68" rx="23" ry="26" fill="#ffffff"/>
+        <ellipse cx="232" cy="68" rx="23" ry="26" fill="#ffffff"/>
+        <circle class="admin-pupil" cx="172" cy="70" r="11" fill="#090e2c"/>
+        <circle class="admin-pupil" cx="228" cy="70" r="11" fill="#090e2c"/>
+        <circle cx="175" cy="65" r="3.5" fill="#ffffff"/>
+        <circle cx="231" cy="65" r="3.5" fill="#ffffff"/>
+        <path d="M188 92C194 98 206 98 212 92" stroke="#090e2c" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </form>
+
+  <a href="../index.html" class="back-pill"><i class="fas fa-arrow-left"></i> Kembali ke Dashboard Ujian</a>
+
+  <script>
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    togglePassword.addEventListener('click', () => {
+      const isHidden = passwordInput.type === 'password';
+      passwordInput.type = isHidden ? 'text' : 'password';
+      togglePassword.classList.toggle('fa-eye', !isHidden);
+      togglePassword.classList.toggle('fa-eye-slash', isHidden);
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      const pupils = document.querySelectorAll('.admin-pupil');
+      const dx = (e.clientX / window.innerWidth - 0.5) * 8;
+      const dy = (e.clientY / window.innerHeight - 0.5) * 8;
+      pupils.forEach((p, idx) => {
+        const baseX = idx === 0 ? 172 : 228;
+        p.setAttribute('cx', baseX + dx);
+        p.setAttribute('cy', 70 + dy);
+      });
+    });
+
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwp5YcOOgwdTT6RhCh5m69hLzKyTQSRmxZukOegr2Tt7huIvcIciH0tNXGE4_LRuxbBKQ/exec';
+    const form = document.getElementById('loginForm');
+    const alertDiv = document.getElementById('alert');
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+
+      const submitBtn = form.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+      alertDiv.textContent = '';
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      const formData = new FormData();
+      formData.append('action', 'login');
+      formData.append('username', username);
+      formData.append('password', password);
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          body: formData
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          localStorage.setItem('sessionToken', result.sessionToken);
+          localStorage.setItem('currentUsername', result.username);
+          localStorage.setItem('isLoggedIn', 'true');
+
+          alertDiv.textContent = 'Login berhasil! Redirecting...';
+          alertDiv.style.color = '#059669';
+
+          setTimeout(() => {
+            window.location.href = 'admin.html';
+          }, 1000);
+        } else {
+          alertDiv.textContent = result.error || 'Login gagal';
+          alertDiv.style.color = '#dc2626';
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        alertDiv.textContent = 'Terjadi kesalahan koneksi';
+        alertDiv.style.color = '#dc2626';
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = 'Login Sekarang <i class="fas fa-arrow-right"></i>';
+    });
+  </script>
+</body>
+</html>
