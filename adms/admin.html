@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Admin - SMAN 1 Porong</title>
+  <link rel="icon" href="../smanip.png">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --bg-canvas: #f3f2ff;
+      --surface-cream: #fcfbf7;
+      --card-white: #ffffff;
+      --indigo: #5e50d6;
+      --indigo-soft: #ebe8ff;
+      --navy: #090e2c;
+      --mint: #5ee6ad;
+      --sky: #9ad8ff;
+      --lime: #dcf663;
+      --pink: #fa9be0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --radius-xl: 30px;
+      --radius-lg: 20px;
+      --radius-pill: 9999px;
+      --spring: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background:
+        radial-gradient(circle at 12% 12%, #e0dcff 0%, transparent 45%),
+        radial-gradient(circle at 88% 85%, #fce4f5 0%, transparent 45%),
+        var(--bg-canvas);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px 16px 48px;
+    }
+
+    .topbar {
+      max-width: 1080px;
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pill-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--navy);
+      text-decoration: none;
+      box-shadow: 0 6px 18px rgba(30, 27, 75, 0.06);
+    }
+
+    .logout {
+      background: #fee2e2;
+      color: #dc2626;
+      border: 1.5px solid #fecaca;
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--spring);
+    }
+
+    .logout:hover {
+      background: #dc2626;
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: var(--surface-cream);
+      border-radius: 36px;
+      padding: 28px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 24px 55px -16px rgba(30, 27, 75, 0.12);
+    }
+
+    .welcome-banner {
+      background: linear-gradient(135deg, #6253df 0%, #4c3dc2 100%);
+      border-radius: var(--radius-xl);
+      padding: 26px 30px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 22px;
+      box-shadow: 0 16px 34px -10px rgba(94, 80, 214, 0.42);
+    }
+
+    .welcome-tag {
+      display: inline-block;
+      background: var(--lime);
+      color: var(--navy);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .welcome-banner h2 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .stat-pill-card {
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-pill-card.mint { background: var(--mint); color: #052e16; }
+    .stat-pill-card.sky  { background: var(--sky);  color: #082f49; }
+
+    .stat-pill-card span {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-pill-card strong {
+      font-size: 1.85rem;
+      font-weight: 800;
+    }
+
+    #message {
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: all 0.25s ease;
+    }
+
+    #message:not(:empty) {
+      padding: 13px 18px;
+      margin-bottom: 18px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .bento-box {
+      background: var(--card-white);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      border: 1.5px solid rgba(15, 23, 42, 0.07);
+      margin-bottom: 22px;
+      box-shadow: 0 12px 30px -10px rgba(30, 27, 75, 0.06);
+    }
+
+    h3 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3 i { color: var(--indigo); }
+
+    form.bento-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    input[type=text], input[type=url], input[type=password] {
+      flex: 1;
+      min-width: 210px;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      background: #f8fafc;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--navy);
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    input:focus {
+      border-color: var(--indigo);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(94, 80, 214, 0.12);
+    }
+
+    button[type="submit"] {
+      cursor: pointer;
+      padding: 12px 22px;
+      border: none;
+      background: var(--indigo);
+      color: #ffffff;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      transition: var(--spring);
+    }
+
+    button[type="submit"]:hover {
+      background: var(--navy);
+      transform: translateY(-2px);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border-radius: 18px;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 13px 16px;
+      text-align: left;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tr:hover td { background: #faf9ff; }
+
+    td a {
+      color: var(--indigo);
+      font-weight: 600;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    td a:hover { text-decoration: underline; }
+
+    .deleteLinkBtn, .deleteAdminBtn {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: var(--spring);
+    }
+
+    .deleteLinkBtn:hover, .deleteAdminBtn:hover {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 640px) {
+      .stats-strip { grid-template-columns: 1fr; }
+      .container { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <a href="../index.html" class="pill-nav"><i class="fas fa-arrow-left"></i> Dashboard Ujian</a>
+    <button onclick="logout()" class="logout"><i class="fas fa-right-from-bracket"></i> Logout</button>
+  </div>
+
+  <div class="container">
+    <div class="welcome-banner">
+      <div>
+        <span class="welcome-tag">Control Panel</span>
+        <h2>Selamat Datang, <span id="current-username">Admin</span>!</h2>
+      </div>
+      <div style="font-size: 0.85rem; opacity: 0.9;">Kelola link ujian & akun operator CBT</div>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-pill-card mint">
+        <span>Total Link Ujian</span>
+        <strong id="totalLinksCount">0</strong>
+      </div>
+      <div class="stat-pill-card sky">
+        <span>Total Operator</span>
+        <strong id="totalAdminsCount">0</strong>
+      </div>
+    </div>
+
+    <div id="message"></div>
+
+    <div class="bento-box">
+      <h3><i class="fas fa-plus-circle"></i> Tambah Link</h3>
+      <form id="addLinkForm" class="bento-form">
+        <input type="text" name="judul" placeholder="Judul" required />
+        <input type="url" name="link" placeholder="URL Link" required />
+        <button type="submit">Tambah Link</button>
+      </form>
+
+      <h3><i class="fas fa-link"></i> Daftar Link</h3>
+      <div id="links-loading" class="hidden" style="color: var(--indigo); font-weight: 700; margin-bottom: 10px;">Loading links...</div>
+      <div class="table-scroll">
+        <table id="linksTable">
+          <thead>
+            <tr><th>ID</th><th>Judul</th><th>Link</th><th>Tanggal</th><th>Aksi</th></tr>
+          </thead>
+          <tbody id="links-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bento-box" style="margin-bottom: 0;">
+      <h3><i class="fas fa-user-plus"></i> Tambah Admin</h3>
+      <form id="addAdminForm" class="bento-form">
+        <input type="text" name="username" placeholder="Username" required />
+        <input type="password" name="password" placeholder="Password" required />
+        <button type="submit">Tambah Admin</button>
+      </form>
+
+      <h3><i class="fas fa-users"></i> Daftar Admin</h3>
+      <div id="admins-loading" class="hidden" style="color: var(--indigo); font-weight: 700; margin-bottom: 10px;">Loading admins...</div>
+      <div class="table-scroll">
+        <table id="adminsTable">
+          <thead>
+            <tr><th>ID</th><th>Username</th><th>Tanggal</th><th>Aksi</th></tr>
+          </thead>
+          <tbody id="admins-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwp5YcOOgwdTT6RhCh5m69hLzKyTQSRmxZukOegr2Tt7huIvcIciH0tNXGE4_LRuxbBKQ/exec';
+
+    const messageDiv = document.getElementById('message');
+    let sessionToken = localStorage.getItem('sessionToken');
+    let currentUsername = localStorage.getItem('currentUsername');
+
+    document.addEventListener('DOMContentLoaded', function() {
+      if (!sessionToken || !currentUsername) {
+        alert('Anda harus login terlebih dahulu');
+        window.location.href = 'admin-login.html';
+        return;
+      }
+
+      document.getElementById('current-username').textContent = currentUsername;
+      loadLinks();
+      loadAdmins();
+    });
+
+    async function apiRequest(action, data = {}) {
+      const formData = new FormData();
+      formData.append('action', action);
+      formData.append('sessionToken', sessionToken);
+      formData.append('currentUsername', currentUsername);
+
+      Object.keys(data).forEach(key => {
+        formData.append(key, data[key]);
+      });
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          body: formData
+        });
+
+        const result = await response.json();
+
+        if (!result.success && result.error === 'Unauthorized') {
+          alert('Session expired. Please login again.');
+          logout();
+          return null;
+        }
+
+        return result;
+      } catch (error) {
+        console.error('API Error:', error);
+        return { success: false, error: 'Network error' };
+      }
+    }
+
+    async function loadLinks() {
+      const loading = document.getElementById('links-loading');
+      loading.classList.remove('hidden');
+
+      const result = await apiRequest('get_links');
+      loading.classList.add('hidden');
+
+      if (result && result.success) {
+        document.getElementById('totalLinksCount').textContent = result.data.length;
+        displayLinks(result.data);
+      } else {
+        showMessage(result?.error || 'Gagal memuat links', 'red');
+      }
+    }
+
+    function displayLinks(links) {
+      const tbody = document.getElementById('links-tbody');
+      let html = '';
+
+      links.forEach(link => {
+        const createdAt = new Date(link.created_at).toLocaleString();
+        html += `
+          <tr data-id="${link.id}">
+            <td><strong>#${link.id}</strong></td>
+            <td><strong>${escapeHtml(link.judul)}</strong></td>
+            <td><a href="${escapeHtml(link.link)}" target="_blank">${escapeHtml(link.link)}</a></td>
+            <td>${createdAt}</td>
+            <td>
+              <button class="deleteLinkBtn" onclick="deleteLink(${link.id})">Hapus</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    async function loadAdmins() {
+      const loading = document.getElementById('admins-loading');
+      loading.classList.remove('hidden');
+
+      const result = await apiRequest('get_admins');
+      loading.classList.add('hidden');
+
+      if (result && result.success) {
+        document.getElementById('totalAdminsCount').textContent = result.data.length;
+        displayAdmins(result.data);
+      } else {
+        showMessage(result?.error || 'Gagal memuat admins', 'red');
+      }
+    }
+
+    function displayAdmins(admins) {
+      const tbody = document.getElementById('admins-tbody');
+      let html = '';
+
+      admins.forEach(admin => {
+        const createdAt = new Date(admin.created_at).toLocaleString();
+        const isCurrentUser = admin.username === currentUsername;
+
+        html += `
+          <tr data-id="${admin.id}">
+            <td><strong>#${admin.id}</strong></td>
+            <td><strong>${escapeHtml(admin.username)}</strong></td>
+            <td>${createdAt}</td>
+            <td>
+              ${!isCurrentUser ?
+                `<button class="deleteAdminBtn" onclick="deleteAdmin(${admin.id})">Hapus</button>` :
+                '<span style="background: var(--indigo-soft); color: var(--indigo); padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;">Sedang login</span>'
+              }
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    document.getElementById('addLinkForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const form = e.target;
+      const submitBtn = form.querySelector('button[type="submit"]');
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Adding...';
+
+      const formData = new FormData(form);
+      const data = {
+        judul: formData.get('judul'),
+        link: formData.get('link')
+      };
+
+      const result = await apiRequest('add_link', data);
+
+      if (result && result.success) {
+        showMessage(result.message, '#059669');
+        form.reset();
+        loadLinks();
+      } else {
+        showMessage(result?.error || 'Gagal menambah link', '#dc2626');
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Tambah Link';
+    });
+
+    async function deleteLink(id) {
+      if (!confirm('Yakin ingin menghapus link ini?')) return;
+
+      const result = await apiRequest('delete_link', { id });
+
+      if (result && result.success) {
+        showMessage(result.message, '#059669');
+        loadLinks();
+      } else {
+        showMessage(result?.error || 'Gagal menghapus link', '#dc2626');
+      }
+    }
+
+    document.getElementById('addAdminForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const form = e.target;
+      const submitBtn = form.querySelector('button[type="submit"]');
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Adding...';
+
+      const formData = new FormData(form);
+      const data = {
+        username: formData.get('username'),
+        password: formData.get('password')
+      };
+
+      const result = await apiRequest('add_admin', data);
+
+      if (result && result.success) {
+        showMessage(result.message, '#059669');
+        form.reset();
+        loadAdmins();
+      } else {
+        showMessage(result?.error || 'Gagal menambah admin', '#dc2626');
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Tambah Admin';
+    });
+
+    async function deleteAdmin(id) {
+      if (!confirm('Yakin ingin menghapus admin ini?')) return;
+
+      const result = await apiRequest('delete_admin', { id });
+
+      if (result && result.success) {
+        showMessage(result.message, '#059669');
+        loadAdmins();
+      } else {
+        showMessage(result?.error || 'Gagal menghapus admin', '#dc2626');
+      }
+    }
+
+    function logout() {
+      if (confirm('Yakin ingin logout?')) {
+        localStorage.removeItem('sessionToken');
+        localStorage.removeItem('currentUsername');
+        localStorage.removeItem('isLoggedIn');
+        window.location.href = '../index.html';
+      }
+    }
+
+    function showMessage(msg, color = 'black') {
+      messageDiv.textContent = msg;
+      messageDiv.style.color = color;
+      setTimeout(() => messageDiv.textContent = '', 4000);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
