@@ -19,12 +19,9 @@
       --purple-soft: #ebe8ff;
       --navy: #141136;
       --mint: #5ee6ad;
-      --mint-soft: #dcfce7;
       --sky: #9ad8ff;
-      --sky-soft: #e0f2fe;
       --lime: #dcf663;
       --pink: #fa9be0;
-      --pink-soft: #fce7f3;
       --amber: #fde047;
       --text: #141136;
       --muted: #64618a;
@@ -380,7 +377,7 @@
       box-shadow: 0 10px 26px -12px rgba(94, 80, 214, 0.12);
     }
 
-    .group-card.custom-top-card {
+    .group-card.TOP-card {
       background: linear-gradient(135deg, #fffdf2 0%, #f8f6ff 100%);
       border: 1.5px solid #e9d5ff;
       box-shadow: 0 12px 28px -10px rgba(94, 80, 214, 0.18);
@@ -409,11 +406,11 @@
       text-transform: uppercase;
     }
 
-    .tag-top { background: var(--amber); color: #422006; }
-    .tag-x   { background: var(--mint);  color: #052e16; }
-    .tag-xi  { background: var(--sky);   color: #082f49; }
-    .tag-xii { background: var(--pink);  color: #4a044e; }
-    .tag-etc { background: var(--lime);  color: #1a2e05; }
+    .tag-TOP   { background: var(--amber); color: #422006; }
+    .tag-X     { background: var(--mint);  color: #052e16; }
+    .tag-XI    { background: var(--sky);   color: #082f49; }
+    .tag-XII   { background: var(--pink);  color: #4a044e; }
+    .tag-OTHER { background: var(--lime);  color: #1a2e05; }
 
     .group-head h2 {
       font-size: 0.94rem;
@@ -809,14 +806,18 @@
     setInterval(updateClock, 1000);
 
     const API_URL = 'https://script.google.com/macros/s/AKfycbyvCirb1oZcVDOSs379u4IaqA8_tR-ROguI1Cx2safZLFcbOJbK2tlyBqvIdV4ro3f8Aw/exec';
-    const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1plfLNECtPD3lQw7ZHijLqU8S3nL8q1rH0370tWM7E6A/export?format=csv&gid=247269618';
+
+    const DEFAULT_SECTIONS = [
+      { key: 'TOP',   title: 'Ujian Susulan / Ruang Khusus', badge: 'Utama', enabled: true, order: 1 },
+      { key: 'X',     title: 'Kelas X',                      badge: 'X',     enabled: true, order: 2 },
+      { key: 'XI',    title: 'Kelas XI',                     badge: 'XI',    enabled: true, order: 3 },
+      { key: 'XII',   title: 'Kelas XII',                    badge: 'XII',   enabled: true, order: 4 },
+      { key: 'OTHER', title: 'Ruang Lainnya',                badge: 'Umum',  enabled: true, order: 5 }
+    ];
 
     let lastDataHash = '';
     let cachedRows = [];
-    let sectionConfig = {
-      top_section_title: 'Ujian Susulan / Ruang Khusus',
-      top_section_badge: 'Utama'
-    };
+    let cachedSections = DEFAULT_SECTIONS.slice();
     let selectedGrade = 'ALL';
 
     function escapeHtml(text) {
@@ -825,12 +826,13 @@
       return div.innerHTML;
     }
 
-    function normalizeSection(val) {
-      const s = String(val || '').trim().toLowerCase();
-      if (s === 'top' || s === 'atas' || s === 'custom' || s === 'prioritas' || s === 'utama') {
-        return 'top';
-      }
-      return 'auto';
+    function normalizeSectionKey(val) {
+      const s = String(val || '').trim().toUpperCase();
+      if (['TOP', 'ATAS', 'CUSTOM', 'PRIORITAS', 'UTAMA'].includes(s)) return 'TOP';
+      if (s === 'XII') return 'XII';
+      if (s === 'XI') return 'XI';
+      if (s === 'X') return 'X';
+      return 'OTHER';
     }
 
     function detectGrade(judul) {
@@ -839,6 +841,13 @@
       if (/^XI(\b|[\s\-_./])/.test(clean)) return 'XI';
       if (/^X(\b|[\s\-_./])/.test(clean)) return 'X';
       return 'OTHER';
+    }
+
+    function resolveEffectiveSection(rawSection, judul) {
+      const norm = normalizeSectionKey(rawSection);
+      if (norm === 'TOP') return 'TOP';
+      if (['X', 'XI', 'XII'].includes(norm)) return norm;
+      return detectGrade(judul) || 'OTHER';
     }
 
     function naturalCompare(a, b) {
@@ -879,18 +888,18 @@
       return hash;
     }
 
-    function createGroupCard({ isTopCard = false, tagClass, badgeText, titleText, items, unitLabel = 'ruang' }) {
+    function createGroupCard(secMeta, items) {
       items.sort(naturalCompare);
 
       const card = document.createElement('div');
-      card.className = `group-card${isTopCard ? ' custom-top-card' : ''}`;
+      card.className = `group-card ${secMeta.key}-card`;
       card.innerHTML = `
         <div class="group-head">
           <div class="group-head-left">
-            <span class="pill-tag ${tagClass}">${escapeHtml(badgeText)}</span>
-            <h2>${escapeHtml(titleText)}</h2>
+            <span class="pill-tag tag-${escapeHtml(secMeta.key)}">${escapeHtml(secMeta.badge || secMeta.key)}</span>
+            <h2>${escapeHtml(secMeta.title)}</h2>
           </div>
-          <span class="group-count">${items.length} ${unitLabel}</span>
+          <span class="group-count">${items.length} ruang</span>
         </div>
         <div class="class-grid"></div>
       `;
@@ -915,9 +924,15 @@
       const container = document.getElementById('groupsContainer');
       const query = document.getElementById('examSearch').value.toLowerCase().trim();
 
-      const counts = { ALL: cachedRows.length, X: 0, XI: 0, XII: 0 };
-      cachedRows.forEach(item => {
-        const g = detectGrade(item.judul);
+      const enabledKeys = new Set(
+        cachedSections.filter(s => s.enabled !== false).map(s => s.key)
+      );
+
+      const activeRows = cachedRows.filter(item => enabledKeys.has(item.section));
+
+      const counts = { ALL: activeRows.length, X: 0, XI: 0, XII: 0 };
+      activeRows.forEach(item => {
+        const g = item.section === 'TOP' ? detectGrade(item.judul) : item.section;
         if (counts[g] !== undefined) counts[g]++;
       });
       document.getElementById('count-ALL').textContent = counts.ALL;
@@ -925,10 +940,10 @@
       document.getElementById('count-XI').textContent = counts.XI;
       document.getElementById('count-XII').textContent = counts.XII;
 
-      const filtered = cachedRows.filter(item => {
-        const isTop = item.section === 'top';
-        const g = detectGrade(item.judul);
-        const matchGrade = selectedGrade === 'ALL' || g === selectedGrade || (isTop && !query && selectedGrade === 'ALL');
+      const filtered = activeRows.filter(item => {
+        const isTop = item.section === 'TOP';
+        const gradeMatch = item.section === selectedGrade || (isTop && detectGrade(item.judul) === selectedGrade);
+        const matchGrade = selectedGrade === 'ALL' || gradeMatch;
         const matchQuery = !query || item.judul.toLowerCase().includes(query);
         return matchGrade && matchQuery;
       });
@@ -936,125 +951,32 @@
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="group-card" style="text-align:center; padding: 28px 16px; color: var(--muted); font-size: 0.85rem; font-weight: 700;">
-            Kelas atau ruang ujian tidak ditemukan.
+            Kelas atau ruang ujian tidak tersedia / tidak ditemukan.
           </div>
         `;
         return;
       }
 
-      const topItems = [];
-      const groups = {
-        X: { label: 'Kelas X', tagClass: 'tag-x', items: [] },
-        XI: { label: 'Kelas XI', tagClass: 'tag-xi', items: [] },
-        XII: { label: 'Kelas XII', tagClass: 'tag-xii', items: [] },
-        OTHER: { label: 'Ruang Lainnya', tagClass: 'tag-etc', items: [] }
-      };
+      const bucketByKey = {};
+      cachedSections.forEach(s => { bucketByKey[s.key] = []; });
 
       filtered.forEach(item => {
-        if (item.section === 'top' && selectedGrade === 'ALL') {
-          topItems.push(item);
-        } else {
-          groups[detectGrade(item.judul)].items.push(item);
-        }
+        if (!bucketByKey[item.section]) bucketByKey[item.section] = [];
+        bucketByKey[item.section].push(item);
       });
 
       container.innerHTML = '';
 
-      // 1. Render section custom di paling atas sendiri
-      if (topItems.length > 0) {
-        container.appendChild(createGroupCard({
-          isTopCard: true,
-          tagClass: 'tag-top',
-          badgeText: sectionConfig.top_section_badge || 'Utama',
-          titleText: sectionConfig.top_section_title || 'Ujian Susulan / Ruang Khusus',
-          items: topItems,
-          unitLabel: 'ruang'
-        }));
-      }
+      const orderedSections = cachedSections
+        .slice()
+        .filter(s => s.enabled !== false)
+        .sort((a, b) => (a.order || 99) - (b.order || 99));
 
-      // 2. Render kelompok kelas reguler di bawahnya
-      ['X', 'XI', 'XII', 'OTHER'].forEach(key => {
-        const group = groups[key];
-        if (group.items.length === 0) return;
-
-        container.appendChild(createGroupCard({
-          isTopCard: false,
-          tagClass: group.tagClass,
-          badgeText: key === 'OTHER' ? 'Umum' : key,
-          titleText: group.label,
-          items: group.items,
-          unitLabel: 'kelas'
-        }));
+      orderedSections.forEach(secMeta => {
+        const items = bucketByKey[secMeta.key] || [];
+        if (items.length === 0) return;
+        container.appendChild(createGroupCard(secMeta, items));
       });
-    }
-
-    function parseCsvLine(line) {
-      const result = [];
-      let current = '';
-      let inQuotes = false;
-
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') {
-            current += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (ch === ',' && !inQuotes) {
-          result.push(current);
-          current = '';
-        } else {
-          current += ch;
-        }
-      }
-      result.push(current);
-      return result;
-    }
-
-    async function fetchFromApi() {
-      const res = await fetch(`${API_URL}?action=get_public_links&_t=${Date.now()}`);
-      const json = await res.json();
-      if (!json || !json.success) throw new Error(json?.error || 'API error');
-
-      if (json.config) {
-        sectionConfig = {
-          top_section_title: json.config.top_section_title || sectionConfig.top_section_title,
-          top_section_badge: json.config.top_section_badge || sectionConfig.top_section_badge
-        };
-      }
-
-      return (json.data || [])
-        .filter(item => item.judul && item.link && String(item.status || 'aktif').toLowerCase() !== 'nonaktif')
-        .map(item => ({
-          id: String(item.id || '').trim(),
-          judul: String(item.judul || '').trim(),
-          link: String(item.link || '').trim(),
-          created_at: String(item.created_at || '').trim(),
-          status: String(item.status || 'aktif').trim().toLowerCase(),
-          section: normalizeSection(item.section)
-        }));
-    }
-
-    async function fetchFromCsvFallback() {
-      const response = await fetch(`${SHEET_CSV_URL}&_t=${Date.now()}`);
-      const csvText = await response.text();
-      const lines = csvText.trim().split(/\r?\n/);
-
-      if (lines.length <= 1) return [];
-
-      return lines.slice(1).map(line => {
-        const values = parseCsvLine(line);
-        return {
-          id: (values[0] || '').trim(),
-          judul: (values[1] || '').trim(),
-          link: (values[2] || '').trim(),
-          created_at: (values[3] || '').trim(),
-          status: (values[4] || 'aktif').trim().toLowerCase(),
-          section: normalizeSection(values[5])
-        };
-      }).filter(item => item.judul && item.link && item.status !== 'nonaktif');
     }
 
     async function loadButtons(force = false) {
@@ -1064,19 +986,32 @@
       if (force && syncBtn) syncBtn.querySelector('i').classList.add('fa-spin');
 
       try {
-        let rows;
-        try {
-          rows = await fetchFromApi();
-        } catch (apiErr) {
-          rows = await fetchFromCsvFallback();
-        }
+        const res = await fetch(`${API_URL}?action=get_public_links&_t=${Date.now()}`);
+        const json = await res.json();
+        if (!json || !json.success) throw new Error(json?.error || 'API error');
 
-        const cfgSig = `${sectionConfig.top_section_title}|${sectionConfig.top_section_badge}`;
+        const sections = Array.isArray(json.sections) && json.sections.length > 0
+          ? json.sections
+          : DEFAULT_SECTIONS;
+
+        const rows = (json.data || [])
+          .filter(item => item.judul && item.link && String(item.status || 'aktif').toLowerCase() !== 'nonaktif')
+          .map(item => ({
+            id: String(item.id || '').trim(),
+            judul: String(item.judul || '').trim(),
+            link: String(item.link || '').trim(),
+            created_at: String(item.created_at || '').trim(),
+            status: String(item.status || 'aktif').trim().toLowerCase(),
+            section: resolveEffectiveSection(item.section, item.judul)
+          }));
+
+        const secSig = sections.map(s => `${s.key}:${s.title}:${s.badge}:${s.enabled}:${s.order}`).join('|');
         const rowsSig = rows.map(r => `${r.id}|${r.judul}|${r.link}|${r.status}|${r.section}`).join(';');
-        const currentHash = hashString(`${cfgSig}##${rowsSig}`);
+        const currentHash = hashString(`${secSig}##${rowsSig}`);
 
         if (currentHash !== lastDataHash || force) {
           lastDataHash = currentHash;
+          cachedSections = sections;
           cachedRows = rows;
           renderGroupedButtons();
         }
