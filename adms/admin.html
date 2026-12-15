@@ -223,7 +223,7 @@
       box-shadow: 0 0 0 4px rgba(94, 80, 214, 0.12);
     }
 
-    button[type="submit"] {
+    button[type="submit"], .btn-primary {
       cursor: pointer;
       padding: 12px 22px;
       border: none;
@@ -236,7 +236,7 @@
       transition: var(--spring);
     }
 
-    button[type="submit"]:hover {
+    button[type="submit"]:hover, .btn-primary:hover {
       background: var(--navy);
       transform: translateY(-2px);
     }
@@ -258,6 +258,7 @@
       padding: 13px 16px;
       text-align: left;
       border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
     }
 
     th {
@@ -270,6 +271,7 @@
     }
 
     tr:hover td { background: #faf9ff; }
+    tr.row-inactive td { opacity: 0.58; background: #f8fafc; }
 
     td a {
       color: var(--indigo);
@@ -280,11 +282,103 @@
 
     td a:hover { text-decoration: underline; }
 
+    .status-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd5e1;
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.25s;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+    }
+
+    input:checked + .slider {
+      background-color: #10b981;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    .status-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .status-label.on {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .status-label.off {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .editLinkBtn {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border: none;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: var(--spring);
+    }
+
+    .editLinkBtn:hover {
+      background: var(--indigo);
+      color: #ffffff;
+    }
+
     .deleteLinkBtn, .deleteAdminBtn {
       background: #fee2e2;
       color: #dc2626;
       border: none;
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: var(--radius-pill);
       font-family: inherit;
       font-size: 0.78rem;
@@ -296,6 +390,79 @@
     .deleteLinkBtn:hover, .deleteAdminBtn:hover {
       background: #dc2626;
       color: #ffffff;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 14, 44, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 28px;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(9, 14, 44, 0.25);
+      animation: popIn 0.2s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-card h3 {
+      margin-bottom: 16px;
+    }
+
+    .modal-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .modal-field label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-cancel {
+      background: #f1f5f9;
+      color: var(--text-muted);
+      border: none;
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-cancel:hover {
+      background: #e2e8f0;
+      color: var(--navy);
     }
 
     .hidden { display: none; }
@@ -348,7 +515,14 @@
       <div class="table-scroll">
         <table id="linksTable">
           <thead>
-            <tr><th>ID</th><th>Judul</th><th>Link</th><th>Tanggal</th><th>Aksi</th></tr>
+            <tr>
+              <th>ID</th>
+              <th>Status</th>
+              <th>Judul</th>
+              <th>Link</th>
+              <th>Tanggal</th>
+              <th>Aksi</th>
+            </tr>
           </thead>
           <tbody id="links-tbody"></tbody>
         </table>
@@ -376,12 +550,35 @@
     </div>
   </div>
 
+  <!-- MODAL EDIT LINK -->
+  <div id="editModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3><i class="fas fa-pen-to-square"></i> Edit Link Ujian</h3>
+      <form id="editLinkForm">
+        <input type="hidden" id="edit-id" name="id">
+        <div class="modal-field">
+          <label for="edit-judul">Judul</label>
+          <input type="text" id="edit-judul" name="judul" required>
+        </div>
+        <div class="modal-field">
+          <label for="edit-link">URL Link</label>
+          <input type="url" id="edit-link" name="link" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeEditModal()">Batal</button>
+          <button type="submit" id="saveEditBtn">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwp5YcOOgwdTT6RhCh5m69hLzKyTQSRmxZukOegr2Tt7huIvcIciH0tNXGE4_LRuxbBKQ/exec';
 
     const messageDiv = document.getElementById('message');
     let sessionToken = localStorage.getItem('sessionToken');
     let currentUsername = localStorage.getItem('currentUsername');
+    let cachedLinks = [];
 
     document.addEventListener('DOMContentLoaded', function() {
       if (!sessionToken || !currentUsername) {
@@ -434,10 +631,11 @@
       loading.classList.add('hidden');
 
       if (result && result.success) {
+        cachedLinks = result.data;
         document.getElementById('totalLinksCount').textContent = result.data.length;
         displayLinks(result.data);
       } else {
-        showMessage(result?.error || 'Gagal memuat links', 'red');
+        showMessage(result?.error || 'Gagal memuat links', '#dc2626');
       }
     }
 
@@ -447,14 +645,30 @@
 
       links.forEach(link => {
         const createdAt = new Date(link.created_at).toLocaleString();
+        const isActive = link.status === undefined || link.status === '' ||
+                         String(link.status).toLowerCase() === 'aktif' ||
+                         link.status === true || link.status === 1;
+
         html += `
-          <tr data-id="${link.id}">
+          <tr data-id="${link.id}" class="${isActive ? '' : 'row-inactive'}">
             <td><strong>#${link.id}</strong></td>
+            <td>
+              <div class="status-wrap">
+                <label class="switch" title="${isActive ? 'Matikan link' : 'Nyalakan link'}">
+                  <input type="checkbox" ${isActive ? 'checked' : ''} onchange="toggleLinkStatus(${link.id}, this)">
+                  <span class="slider"></span>
+                </label>
+                <span class="status-label ${isActive ? 'on' : 'off'}">${isActive ? 'Aktif' : 'Mati'}</span>
+              </div>
+            </td>
             <td><strong>${escapeHtml(link.judul)}</strong></td>
             <td><a href="${escapeHtml(link.link)}" target="_blank">${escapeHtml(link.link)}</a></td>
             <td>${createdAt}</td>
             <td>
-              <button class="deleteLinkBtn" onclick="deleteLink(${link.id})">Hapus</button>
+              <div class="action-group">
+                <button class="editLinkBtn" onclick="openEditModal(${link.id})">Edit</button>
+                <button class="deleteLinkBtn" onclick="deleteLink(${link.id})">Hapus</button>
+              </div>
             </td>
           </tr>
         `;
@@ -462,6 +676,66 @@
 
       tbody.innerHTML = html;
     }
+
+    async function toggleLinkStatus(id, checkboxEl) {
+      const newStatus = checkboxEl.checked ? 'aktif' : 'nonaktif';
+      checkboxEl.disabled = true;
+
+      const result = await apiRequest('toggle_link', { id, status: newStatus });
+
+      if (result && result.success) {
+        showMessage(result.message || `Link #${id} diubah menjadi ${newStatus}`, '#059669');
+        loadLinks();
+      } else {
+        checkboxEl.checked = !checkboxEl.checked;
+        checkboxEl.disabled = false;
+        showMessage(result?.error || 'Gagal mengubah status link', '#dc2626');
+      }
+    }
+
+    function openEditModal(id) {
+      const item = cachedLinks.find(l => String(l.id) === String(id));
+      if (!item) return;
+
+      document.getElementById('edit-id').value = item.id;
+      document.getElementById('edit-judul').value = item.judul;
+      document.getElementById('edit-link').value = item.link;
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.add('hidden');
+    }
+
+    document.getElementById('editLinkForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveEditBtn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Menyimpan...';
+
+      const data = {
+        id: document.getElementById('edit-id').value,
+        judul: document.getElementById('edit-judul').value,
+        link: document.getElementById('edit-link').value
+      };
+
+      const result = await apiRequest('edit_link', data);
+
+      if (result && result.success) {
+        showMessage(result.message || 'Link berhasil diperbarui', '#059669');
+        closeEditModal();
+        loadLinks();
+      } else {
+        showMessage(result?.error || 'Gagal memperbarui link', '#dc2626');
+      }
+
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Simpan Perubahan';
+    });
+
+    document.getElementById('editModal').addEventListener('click', e => {
+      if (e.target.id === 'editModal') closeEditModal();
+    });
 
     async function loadAdmins() {
       const loading = document.getElementById('admins-loading');
@@ -474,7 +748,7 @@
         document.getElementById('totalAdminsCount').textContent = result.data.length;
         displayAdmins(result.data);
       } else {
-        showMessage(result?.error || 'Gagal memuat admins', 'red');
+        showMessage(result?.error || 'Gagal memuat admins', '#dc2626');
       }
     }
 
@@ -493,7 +767,7 @@
             <td>${createdAt}</td>
             <td>
               ${!isCurrentUser ?
-                `<button class="deleteAdminBtn" onclick="deleteAdmin(${admin.id})">Hapus</button>` :
+                `<button class="deleteAdminBtn" onclick="deleteAdmin(\${admin.id})">Hapus</button>` :
                 '<span style="background: var(--indigo-soft); color: var(--indigo); padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;">Sedang login</span>'
               }
             </td>
