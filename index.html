@@ -25,6 +25,7 @@
       --lime: #dcf663;
       --pink: #fa9be0;
       --pink-soft: #fce7f3;
+      --amber: #fde047;
       --text: #141136;
       --muted: #64618a;
       --border: #e4e1fa;
@@ -379,6 +380,12 @@
       box-shadow: 0 10px 26px -12px rgba(94, 80, 214, 0.12);
     }
 
+    .group-card.custom-top-card {
+      background: linear-gradient(135deg, #fffdf2 0%, #f8f6ff 100%);
+      border: 1.5px solid #e9d5ff;
+      box-shadow: 0 12px 28px -10px rgba(94, 80, 214, 0.18);
+    }
+
     .group-head {
       display: flex;
       align-items: center;
@@ -402,10 +409,11 @@
       text-transform: uppercase;
     }
 
-    .tag-x   { background: var(--mint); color: #052e16; }
-    .tag-xi  { background: var(--sky);  color: #082f49; }
-    .tag-xii { background: var(--pink); color: #4a044e; }
-    .tag-etc { background: var(--lime); color: #1a2e05; }
+    .tag-top { background: var(--amber); color: #422006; }
+    .tag-x   { background: var(--mint);  color: #052e16; }
+    .tag-xi  { background: var(--sky);   color: #082f49; }
+    .tag-xii { background: var(--pink);  color: #4a044e; }
+    .tag-etc { background: var(--lime);  color: #1a2e05; }
 
     .group-head h2 {
       font-size: 0.94rem;
@@ -432,6 +440,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
       padding: 11px 13px;
       background: var(--card);
       border: 1.5px solid var(--border);
@@ -442,6 +451,12 @@
       cursor: pointer;
       transition: var(--spring);
       box-shadow: 0 3px 8px rgba(94, 80, 214, 0.04);
+    }
+
+    .class-btn span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .class-btn:hover {
@@ -466,6 +481,7 @@
       align-items: center;
       justify-content: center;
       font-size: 0.66rem;
+      flex-shrink: 0;
       transition: 0.18s ease;
     }
 
@@ -729,7 +745,7 @@
         <div class="search-box">
           <div class="search-field">
             <i class="fas fa-magnifying-glass"></i>
-            <input type="text" id="examSearch" placeholder="Cari kelas (mis. XI-4)..." autocomplete="off">
+            <input type="text" id="examSearch" placeholder="Cari kelas atau ruang (mis. XI-4)..." autocomplete="off">
           </div>
           <button type="button" class="btn-sync" id="syncBtn" onclick="loadButtons(true)" title="Refresh Data">
             <i class="fas fa-rotate"></i>
@@ -792,15 +808,29 @@
     updateClock();
     setInterval(updateClock, 1000);
 
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyvCirb1oZcVDOSs379u4IaqA8_tR-ROguI1Cx2safZLFcbOJbK2tlyBqvIdV4ro3f8Aw/exec';
     const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1plfLNECtPD3lQw7ZHijLqU8S3nL8q1rH0370tWM7E6A/export?format=csv&gid=247269618';
+
     let lastDataHash = '';
     let cachedRows = [];
+    let sectionConfig = {
+      top_section_title: 'Ujian Susulan / Ruang Khusus',
+      top_section_badge: 'Utama'
+    };
     let selectedGrade = 'ALL';
 
     function escapeHtml(text) {
       const div = document.createElement('div');
       div.textContent = text;
       return div.innerHTML;
+    }
+
+    function normalizeSection(val) {
+      const s = String(val || '').trim().toLowerCase();
+      if (s === 'top' || s === 'atas' || s === 'custom' || s === 'prioritas' || s === 'utama') {
+        return 'top';
+      }
+      return 'auto';
     }
 
     function detectGrade(judul) {
@@ -821,7 +851,7 @@
 
       toast.innerHTML = `
         <div class="toast-badge"><i class="fas fa-rocket"></i></div>
-        <h3>Kelas ${escapeHtml(title)}</h3>
+        <h3>${escapeHtml(title)}</h3>
         <p>Mengalihkan ke ruang ujian...</p>
       `;
 
@@ -849,6 +879,38 @@
       return hash;
     }
 
+    function createGroupCard({ isTopCard = false, tagClass, badgeText, titleText, items, unitLabel = 'ruang' }) {
+      items.sort(naturalCompare);
+
+      const card = document.createElement('div');
+      card.className = `group-card${isTopCard ? ' custom-top-card' : ''}`;
+      card.innerHTML = `
+        <div class="group-head">
+          <div class="group-head-left">
+            <span class="pill-tag ${tagClass}">${escapeHtml(badgeText)}</span>
+            <h2>${escapeHtml(titleText)}</h2>
+          </div>
+          <span class="group-count">${items.length} ${unitLabel}</span>
+        </div>
+        <div class="class-grid"></div>
+      `;
+
+      const grid = card.querySelector('.class-grid');
+      items.forEach(item => {
+        const btn = document.createElement('a');
+        btn.className = 'class-btn';
+        btn.href = 'javascript:void(0);';
+        btn.innerHTML = `
+          <span title="${escapeHtml(item.judul)}">${escapeHtml(item.judul)}</span>
+          <span class="arrow-dot"><i class="fas fa-chevron-right"></i></span>
+        `;
+        btn.onclick = () => showToast(item.judul, convertToPreviewLink(item.link));
+        grid.appendChild(btn);
+      });
+
+      return card;
+    }
+
     function renderGroupedButtons() {
       const container = document.getElementById('groupsContainer');
       const query = document.getElementById('examSearch').value.toLowerCase().trim();
@@ -864,8 +926,9 @@
       document.getElementById('count-XII').textContent = counts.XII;
 
       const filtered = cachedRows.filter(item => {
+        const isTop = item.section === 'top';
         const g = detectGrade(item.judul);
-        const matchGrade = selectedGrade === 'ALL' || g === selectedGrade;
+        const matchGrade = selectedGrade === 'ALL' || g === selectedGrade || (isTop && !query && selectedGrade === 'ALL');
         const matchQuery = !query || item.judul.toLowerCase().includes(query);
         return matchGrade && matchQuery;
       });
@@ -873,12 +936,13 @@
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="group-card" style="text-align:center; padding: 28px 16px; color: var(--muted); font-size: 0.85rem; font-weight: 700;">
-            Kelas tidak ditemukan.
+            Kelas atau ruang ujian tidak ditemukan.
           </div>
         `;
         return;
       }
 
+      const topItems = [];
       const groups = {
         X: { label: 'Kelas X', tagClass: 'tag-x', items: [] },
         XI: { label: 'Kelas XI', tagClass: 'tag-xi', items: [] },
@@ -887,45 +951,110 @@
       };
 
       filtered.forEach(item => {
-        groups[detectGrade(item.judul)].items.push(item);
+        if (item.section === 'top' && selectedGrade === 'ALL') {
+          topItems.push(item);
+        } else {
+          groups[detectGrade(item.judul)].items.push(item);
+        }
       });
 
       container.innerHTML = '';
 
+      // 1. Render section custom di paling atas sendiri
+      if (topItems.length > 0) {
+        container.appendChild(createGroupCard({
+          isTopCard: true,
+          tagClass: 'tag-top',
+          badgeText: sectionConfig.top_section_badge || 'Utama',
+          titleText: sectionConfig.top_section_title || 'Ujian Susulan / Ruang Khusus',
+          items: topItems,
+          unitLabel: 'ruang'
+        }));
+      }
+
+      // 2. Render kelompok kelas reguler di bawahnya
       ['X', 'XI', 'XII', 'OTHER'].forEach(key => {
         const group = groups[key];
         if (group.items.length === 0) return;
 
-        group.items.sort(naturalCompare);
-
-        const card = document.createElement('div');
-        card.className = 'group-card';
-        card.innerHTML = `
-          <div class="group-head">
-            <div class="group-head-left">
-              <span class="pill-tag ${group.tagClass}">${key === 'OTHER' ? 'Umum' : key}</span>
-              <h2>${group.label}</h2>
-            </div>
-            <span class="group-count">${group.items.length} kelas</span>
-          </div>
-          <div class="class-grid"></div>
-        `;
-
-        const grid = card.querySelector('.class-grid');
-        group.items.forEach(item => {
-          const btn = document.createElement('a');
-          btn.className = 'class-btn';
-          btn.href = 'javascript:void(0);';
-          btn.innerHTML = `
-            <span>${escapeHtml(item.judul)}</span>
-            <span class="arrow-dot"><i class="fas fa-chevron-right"></i></span>
-          `;
-          btn.onclick = () => showToast(item.judul, convertToPreviewLink(item.link));
-          grid.appendChild(btn);
-        });
-
-        container.appendChild(card);
+        container.appendChild(createGroupCard({
+          isTopCard: false,
+          tagClass: group.tagClass,
+          badgeText: key === 'OTHER' ? 'Umum' : key,
+          titleText: group.label,
+          items: group.items,
+          unitLabel: 'kelas'
+        }));
       });
+    }
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current);
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current);
+      return result;
+    }
+
+    async function fetchFromApi() {
+      const res = await fetch(`${API_URL}?action=get_public_links&_t=${Date.now()}`);
+      const json = await res.json();
+      if (!json || !json.success) throw new Error(json?.error || 'API error');
+
+      if (json.config) {
+        sectionConfig = {
+          top_section_title: json.config.top_section_title || sectionConfig.top_section_title,
+          top_section_badge: json.config.top_section_badge || sectionConfig.top_section_badge
+        };
+      }
+
+      return (json.data || [])
+        .filter(item => item.judul && item.link && String(item.status || 'aktif').toLowerCase() !== 'nonaktif')
+        .map(item => ({
+          id: String(item.id || '').trim(),
+          judul: String(item.judul || '').trim(),
+          link: String(item.link || '').trim(),
+          created_at: String(item.created_at || '').trim(),
+          status: String(item.status || 'aktif').trim().toLowerCase(),
+          section: normalizeSection(item.section)
+        }));
+    }
+
+    async function fetchFromCsvFallback() {
+      const response = await fetch(`${SHEET_CSV_URL}&_t=${Date.now()}`);
+      const csvText = await response.text();
+      const lines = csvText.trim().split(/\r?\n/);
+
+      if (lines.length <= 1) return [];
+
+      return lines.slice(1).map(line => {
+        const values = parseCsvLine(line);
+        return {
+          id: (values[0] || '').trim(),
+          judul: (values[1] || '').trim(),
+          link: (values[2] || '').trim(),
+          created_at: (values[3] || '').trim(),
+          status: (values[4] || 'aktif').trim().toLowerCase(),
+          section: normalizeSection(values[5])
+        };
+      }).filter(item => item.judul && item.link && item.status !== 'nonaktif');
     }
 
     async function loadButtons(force = false) {
@@ -935,28 +1064,16 @@
       if (force && syncBtn) syncBtn.querySelector('i').classList.add('fa-spin');
 
       try {
-        const response = await fetch(SHEET_CSV_URL);
-        const csvText = await response.text();
-        const lines = csvText.trim().split('\n');
-
-        if (lines.length <= 1) {
-          cachedRows = [];
-          renderGroupedButtons();
-          return;
+        let rows;
+        try {
+          rows = await fetchFromApi();
+        } catch (apiErr) {
+          rows = await fetchFromCsvFallback();
         }
 
-        const rows = lines.slice(1).map(line => {
-          const values = line.split(',');
-          return {
-            id: (values[0] || '').trim(),
-            judul: (values[1] || '').trim(),
-            link: (values[2] || '').trim(),
-            created_at: (values[3] || '').trim(),
-            status: (values[4] || 'aktif').trim().toLowerCase(),
-          };
-        }).filter(item => item.judul && item.link && item.status !== 'nonaktif');
-
-        const currentHash = hashString(rows.map(r => `${r.id}|${r.judul}|${r.link}|${r.status}`).join(';'));
+        const cfgSig = `${sectionConfig.top_section_title}|${sectionConfig.top_section_badge}`;
+        const rowsSig = rows.map(r => `${r.id}|${r.judul}|${r.link}|${r.status}|${r.section}`).join(';');
+        const currentHash = hashString(`${cfgSig}##${rowsSig}`);
 
         if (currentHash !== lastDataHash || force) {
           lastDataHash = currentHash;
