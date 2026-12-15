@@ -215,7 +215,7 @@
     }
 
     .section-manager-row.disabled-sec {
-      opacity: 0.62;
+      opacity: 0.65;
       background: #f1f5f9;
     }
 
@@ -332,7 +332,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     input[type=text], input[type=url], input[type=password], select {
@@ -374,21 +374,160 @@
       transform: translateY(-2px);
     }
 
+    /* Filter bar & Accordion per-section */
+    .list-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill-btn {
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .filter-pill-btn.active,
+    .filter-pill-btn:hover {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #ffffff;
+    }
+
+    .btn-ghost-sm {
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-ghost-sm:hover {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+    }
+
+    .link-sections-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .link-section-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 20px;
+      background: #fcfbfe;
+      overflow: hidden;
+    }
+
+    .link-section-header {
+      background: #f8fafc;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .link-sec-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .link-sec-title-wrap h4 {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .sec-meta-chip {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+    }
+
+    .link-sec-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-collapse {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-collapse:hover {
+      background: #e2e8f0;
+    }
+
+    .link-section-body {
+      padding: 10px 12px 12px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .link-section-body.collapsed {
+      display: none;
+    }
+
     .table-scroll {
       overflow-x: auto;
-      border-radius: 18px;
-      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
       background: #ffffff;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
 
     th, td {
-      padding: 13px 16px;
+      padding: 10px 14px;
       text-align: left;
       border-bottom: 1px solid #f1f5f9;
       vertical-align: middle;
@@ -398,13 +537,14 @@
       background: #f8fafc;
       color: var(--navy);
       font-weight: 800;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
 
+    tr:last-child td { border-bottom: none; }
     tr:hover td { background: #faf9ff; }
-    tr.row-inactive td { opacity: 0.58; background: #f8fafc; }
+    tr.row-inactive td { opacity: 0.56; background: #f8fafc; }
 
     td a {
       color: var(--indigo);
@@ -415,32 +555,17 @@
 
     td a:hover { text-decoration: underline; }
 
-    .section-pill {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--indigo-soft);
-      color: var(--indigo);
-    }
-
-    .section-pill.TOP {
-      background: #fef08a;
-      color: #713f12;
-    }
-
     .status-wrap {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .switch {
       position: relative;
       display: inline-block;
-      width: 44px;
-      height: 24px;
+      width: 42px;
+      height: 22px;
       flex-shrink: 0;
     }
 
@@ -462,8 +587,8 @@
     .slider:before {
       position: absolute;
       content: "";
-      height: 18px;
-      width: 18px;
+      height: 16px;
+      width: 16px;
       left: 3px;
       bottom: 3px;
       background-color: white;
@@ -481,9 +606,9 @@
     }
 
     .status-label {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 800;
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
     }
 
@@ -508,10 +633,10 @@
       background: var(--indigo-soft);
       color: var(--indigo);
       border: none;
-      padding: 7px 13px;
+      padding: 6px 12px;
       border-radius: var(--radius-pill);
       font-family: inherit;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
       cursor: pointer;
       transition: var(--spring);
@@ -526,10 +651,10 @@
       background: #fee2e2;
       color: #dc2626;
       border: none;
-      padding: 7px 13px;
+      padding: 6px 12px;
       border-radius: var(--radius-pill);
       font-family: inherit;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
       cursor: pointer;
       transition: var(--spring);
@@ -634,7 +759,7 @@
         <span class="welcome-tag">Control Panel</span>
         <h2>Selamat Datang, <span id="current-username">Admin</span>!</h2>
       </div>
-      <div style="font-size: 0.85rem; opacity: 0.9;">Kelola section, urutan tampil, toggle serentak & akun operator CBT</div>
+      <div style="font-size: 0.85rem; opacity: 0.9;">Kelola section, urutan tampil, toggle serentak &amp; akun operator CBT</div>
     </div>
 
     <div class="stats-strip">
@@ -652,14 +777,14 @@
 
     <!-- PENGATURAN PER-SECTION, URUTAN & TOGGLE SERENTAK -->
     <div class="bento-box">
-      <h3><i class="fas fa-layer-group"></i> Pengaturan Section, Urutan &amp; Toggle Serentak</h3>
+      <h3><i class="fas fa-layer-group"></i> Pengaturan Section &amp; Urutan</h3>
       <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px;">
-        Gunakan panah <strong>Naik/Turun</strong> untuk mengatur urutan tampil di halaman siswa, ubah nama/badge tiap section, atau gunakan <strong>Toggle</strong> untuk menyalakan/mematikan seluruh link pada section tersebut sekaligus.
+        Atur nama/badge tiap section, geser urutan naik/turun, atau gunakan toggle di sebelah kanan maupun di header daftar link section untuk menyalakan/mematikan seluruh link section sekaligus.
       </p>
       <div id="sections-list" class="sections-list"></div>
     </div>
 
-    <!-- TAMBAH & DAFTAR LINK -->
+    <!-- TAMBAH & DAFTAR LINK PER-SECTION -->
     <div class="bento-box">
       <h3><i class="fas fa-plus-circle"></i> Tambah Link</h3>
       <form id="addLinkForm" class="bento-form">
@@ -675,24 +800,20 @@
         <button type="submit">Tambah Link</button>
       </form>
 
-      <h3><i class="fas fa-link"></i> Daftar Link</h3>
+      <h3><i class="fas fa-link"></i> Daftar Link Per-Section</h3>
       <div id="links-loading" class="hidden" style="color: var(--indigo); font-weight: 700; margin-bottom: 10px;">Loading links...</div>
-      <div class="table-scroll">
-        <table id="linksTable">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Status</th>
-              <th>Section</th>
-              <th>Judul</th>
-              <th>Link</th>
-              <th>Tanggal</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="links-tbody"></tbody>
-        </table>
+
+      <div class="list-toolbar">
+        <div class="filter-pills" id="adminSectionFilterPills">
+          <button type="button" class="filter-pill-btn active" data-sec="ALL">Semua Section</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-ghost-sm" onclick="setAllSectionsCollapsed(false)"><i class="fas fa-chevron-down"></i> Buka Semua</button>
+          <button type="button" class="btn-ghost-sm" onclick="setAllSectionsCollapsed(true)"><i class="fas fa-chevron-up"></i> Lipat Semua</button>
+        </div>
       </div>
+
+      <div id="link-sections-stack" class="link-sections-stack"></div>
     </div>
 
     <!-- TAMBAH & DAFTAR ADMIN -->
@@ -757,6 +878,9 @@
     let currentUsername = localStorage.getItem('currentUsername');
     let cachedLinks = [];
     let cachedSections = [];
+    let activeFilterSection = 'ALL';
+    // Default lipat semua grup agar halaman tidak kepanjangan (kecuali yang di-expand manual)
+    let expandedSectionKeys = new Set();
 
     document.addEventListener('DOMContentLoaded', function() {
       if (!sessionToken || !currentUsername) {
@@ -806,8 +930,13 @@
       const result = await apiRequest('get_sections');
       if (result && result.success && Array.isArray(result.data)) {
         cachedSections = result.data;
-        renderSectionsManager(result.data);
-        syncSectionSelects(result.data);
+        if (expandedSectionKeys.size === 0 && cachedSections.length > 0) {
+          expandedSectionKeys.add(cachedSections[0].key);
+        }
+        renderSectionsManager(cachedSections);
+        syncSectionSelects(cachedSections);
+        renderAdminFilterPills(cachedSections);
+        renderLinksBySection(cachedLinks);
       }
     }
 
@@ -828,6 +957,46 @@
       if (prevEdit && [...editSel.options].some(o => o.value === prevEdit)) editSel.value = prevEdit;
     }
 
+    function renderAdminFilterPills(sections) {
+      const wrap = document.getElementById('adminSectionFilterPills');
+      let html = `<button type="button" class="filter-pill-btn ${activeFilterSection === 'ALL' ? 'active' : ''}" data-sec="ALL" onclick="selectAdminSectionFilter('ALL')">Semua (${cachedLinks.length})</button>`;
+
+      sections.forEach(sec => {
+        const cnt = cachedLinks.filter(l => String(l.section || 'OTHER').toUpperCase() === sec.key).length;
+        const isActive = activeFilterSection === sec.key;
+        html += `<button type="button" class="filter-pill-btn ${isActive ? 'active' : ''}" data-sec="${escapeHtml(sec.key)}" onclick="selectAdminSectionFilter('${escapeHtml(sec.key)}')">${escapeHtml(sec.title)} (${cnt})</button>`;
+      });
+
+      wrap.innerHTML = html;
+    }
+
+    function selectAdminSectionFilter(secKey) {
+      activeFilterSection = secKey;
+      if (secKey !== 'ALL') {
+        expandedSectionKeys.add(secKey);
+      }
+      renderAdminFilterPills(cachedSections);
+      renderLinksBySection(cachedLinks);
+    }
+
+    function toggleSectionCollapse(secKey) {
+      if (expandedSectionKeys.has(secKey)) {
+        expandedSectionKeys.delete(secKey);
+      } else {
+        expandedSectionKeys.add(secKey);
+      }
+      renderLinksBySection(cachedLinks);
+    }
+
+    function setAllSectionsCollapsed(collapse) {
+      if (collapse) {
+        expandedSectionKeys.clear();
+      } else {
+        cachedSections.forEach(s => expandedSectionKeys.add(s.key));
+      }
+      renderLinksBySection(cachedLinks);
+    }
+
     function renderSectionsManager(sections) {
       const container = document.getElementById('sections-list');
       if (!sections || sections.length === 0) {
@@ -837,7 +1006,7 @@
 
       container.innerHTML = sections.map((sec, idx) => {
         const isEnabled = sec.enabled !== false;
-        const linkCount = cachedLinks.filter(l => String(l.section || '').toUpperCase() === sec.key).length;
+        const linkCount = cachedLinks.filter(l => String(l.section || 'OTHER').toUpperCase() === sec.key).length;
 
         return `
           <div class="section-manager-row ${isEnabled ? '' : 'disabled-sec'}" data-key="${escapeHtml(sec.key)}">
@@ -881,6 +1050,7 @@
 
       cachedSections = updated;
       renderSectionsManager(cachedSections);
+      renderLinksBySection(cachedLinks);
 
       const res = await apiRequest('reorder_sections', {
         order: JSON.stringify(updated.map(s => s.key))
@@ -890,6 +1060,7 @@
         if (Array.isArray(res.data)) {
           cachedSections = res.data;
           renderSectionsManager(cachedSections);
+          renderLinksBySection(cachedLinks);
         }
         showMessage(res.message || 'Urutan section diperbarui', '#059669');
       } else {
@@ -923,6 +1094,8 @@
           cachedSections = res.data;
           renderSectionsManager(cachedSections);
           syncSectionSelects(cachedSections);
+          renderAdminFilterPills(cachedSections);
+          renderLinksBySection(cachedLinks);
         }
         showMessage(res.message || 'Section tersimpan', '#059669');
       } else {
@@ -957,62 +1130,120 @@
         cachedLinks = result.data;
         if (Array.isArray(result.sections)) {
           cachedSections = result.sections;
+          if (expandedSectionKeys.size === 0 && cachedSections.length > 0) {
+            expandedSectionKeys.add(cachedSections[0].key);
+          }
           renderSectionsManager(cachedSections);
           syncSectionSelects(cachedSections);
         }
         document.getElementById('totalLinksCount').textContent = result.data.length;
-        displayLinks(result.data);
+        renderAdminFilterPills(cachedSections);
+        renderLinksBySection(result.data);
       } else {
         showMessage(result?.error || 'Gagal memuat links', '#dc2626');
       }
     }
 
-    function getSectionLabel(key) {
-      const k = String(key || 'OTHER').toUpperCase();
-      const found = cachedSections.find(s => s.key === k);
-      return found ? found.title : k;
-    }
+    function renderLinksBySection(links) {
+      const stack = document.getElementById('link-sections-stack');
+      const sectionsToRender = cachedSections.length > 0
+        ? cachedSections
+        : [
+            { key: 'TOP', title: 'Section Custom (TOP)', badge: 'Utama', enabled: true },
+            { key: 'X', title: 'Kelas X', badge: 'X', enabled: true },
+            { key: 'XI', title: 'Kelas XI', badge: 'XI', enabled: true },
+            { key: 'XII', title: 'Kelas XII', badge: 'XII', enabled: true },
+            { key: 'OTHER', title: 'Ruang Lainnya', badge: 'Umum', enabled: true }
+          ];
 
-    function displayLinks(links) {
-      const tbody = document.getElementById('links-tbody');
-      let html = '';
+      const visibleSections = activeFilterSection === 'ALL'
+        ? sectionsToRender
+        : sectionsToRender.filter(s => s.key === activeFilterSection);
 
-      links.forEach(link => {
-        const createdAt = new Date(link.created_at).toLocaleString();
-        const isActive = link.status === undefined || link.status === '' ||
-                         String(link.status).toLowerCase() === 'aktif' ||
-                         link.status === true || link.status === 1;
-        const secKey = String(link.section || 'OTHER').toUpperCase();
+      stack.innerHTML = visibleSections.map(sec => {
+        const secLinks = links.filter(l => String(l.section || 'OTHER').toUpperCase() === sec.key);
+        const activeCount = secLinks.filter(l => {
+          const st = String(l.status || 'aktif').toLowerCase();
+          return st !== 'nonaktif' && st !== 'false' && st !== '0';
+        }).length;
+        const isSecEnabled = sec.enabled !== false;
+        const isExpanded = expandedSectionKeys.has(sec.key) || activeFilterSection !== 'ALL';
 
-        html += `
-          <tr data-id="${link.id}" class="${isActive ? '' : 'row-inactive'}">
-            <td><strong>#${link.id}</strong></td>
-            <td>
-              <div class="status-wrap">
-                <label class="switch" title="${isActive ? 'Matikan link' : 'Nyalakan link'}">
-                  <input type="checkbox" ${isActive ? 'checked' : ''} onchange="toggleLinkStatus(${link.id}, this)">
-                  <span class="slider"></span>
-                </label>
-                <span class="status-label ${isActive ? 'on' : 'off'}">${isActive ? 'Aktif' : 'Mati'}</span>
+        const rowsHtml = secLinks.length > 0
+          ? secLinks.map(link => {
+              const createdAt = new Date(link.created_at).toLocaleString();
+              const isActive = link.status === undefined || link.status === '' ||
+                               String(link.status).toLowerCase() === 'aktif' ||
+                               link.status === true || link.status === 1;
+
+              return `
+                <tr data-id="${link.id}" class="${isActive ? '' : 'row-inactive'}">
+                  <td><strong>#${link.id}</strong></td>
+                  <td>
+                    <div class="status-wrap">
+                      <label class="switch" title="${isActive ? 'Matikan link' : 'Nyalakan link'}">
+                        <input type="checkbox" ${isActive ? 'checked' : ''} onchange="toggleLinkStatus(${link.id}, this)">
+                        <span class="slider"></span>
+                      </label>
+                      <span class="status-label ${isActive ? 'on' : 'off'}">${isActive ? 'Aktif' : 'Mati'}</span>
+                    </div>
+                  </td>
+                  <td><strong>${escapeHtml(link.judul)}</strong></td>
+                  <td><a href="${escapeHtml(link.link)}" target="_blank">${escapeHtml(link.link)}</a></td>
+                  <td>${createdAt}</td>
+                  <td>
+                    <div class="action-group">
+                      <button class="editLinkBtn" onclick="openEditModal(${link.id})">Edit</button>
+                      <button class="deleteLinkBtn" onclick="deleteLink(${link.id})">Hapus</button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join('')
+          : `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); font-weight:700; padding:16px;">Belum ada link di section ini.</td></tr>`;
+
+        return `
+          <div class="link-section-card" data-sec-card="${escapeHtml(sec.key)}">
+            <div class="link-section-header">
+              <div class="link-sec-title-wrap" onclick="toggleSectionCollapse('${escapeHtml(sec.key)}')">
+                <h4>${escapeHtml(sec.title)}</h4>
+                <span class="sec-meta-chip">${activeCount}/${secLinks.length} aktif</span>
               </div>
-            </td>
-            <td>
-              <span class="section-pill ${escapeHtml(secKey)}">${escapeHtml(getSectionLabel(secKey))}</span>
-            </td>
-            <td><strong>${escapeHtml(link.judul)}</strong></td>
-            <td><a href="${escapeHtml(link.link)}" target="_blank">${escapeHtml(link.link)}</a></td>
-            <td>${createdAt}</td>
-            <td>
-              <div class="action-group">
-                <button class="editLinkBtn" onclick="openEditModal(${link.id})">Edit</button>
-                <button class="deleteLinkBtn" onclick="deleteLink(${link.id})">Hapus</button>
+              <div class="link-sec-controls">
+                <div class="status-wrap" title="Matikan/Nyalakan serentak semua link di ${escapeHtml(sec.title)}">
+                  <span style="font-size:0.74rem; font-weight:800; color:var(--text-muted);">Semua di section:</span>
+                  <label class="switch">
+                    <input type="checkbox" ${isSecEnabled ? 'checked' : ''} onchange="toggleSectionSerentak('${escapeHtml(sec.key)}', this)">
+                    <span class="slider"></span>
+                  </label>
+                  <span class="status-label ${isSecEnabled ? 'on' : 'off'}">${isSecEnabled ? 'Aktif' : 'Mati'}</span>
+                </div>
+                <button type="button" class="btn-collapse" onclick="toggleSectionCollapse('${escapeHtml(sec.key)}')">
+                  <i class="fas ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}"></i>
+                  ${isExpanded ? 'Sembunyikan' : 'Lihat (' + secLinks.length + ')'}
+                </button>
               </div>
-            </td>
-          </tr>
+            </div>
+            <div class="link-section-body ${isExpanded ? '' : 'collapsed'}">
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Status</th>
+                      <th>Judul</th>
+                      <th>Link</th>
+                      <th>Tanggal</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         `;
-      });
-
-      tbody.innerHTML = html;
+      }).join('');
     }
 
     async function toggleLinkStatus(id, checkboxEl) {
@@ -1052,16 +1283,18 @@
       saveBtn.disabled = true;
       saveBtn.textContent = 'Menyimpan...';
 
+      const secVal = document.getElementById('edit-section').value;
       const data = {
         id: document.getElementById('edit-id').value,
         judul: document.getElementById('edit-judul').value,
         link: document.getElementById('edit-link').value,
-        section: document.getElementById('edit-section').value
+        section: secVal
       };
 
       const result = await apiRequest('edit_link', data);
 
       if (result && result.success) {
+        expandedSectionKeys.add(secVal);
         showMessage(result.message || 'Link berhasil diperbarui', '#059669');
         closeEditModal();
         loadLinks();
@@ -1127,15 +1360,17 @@
       submitBtn.textContent = 'Adding...';
 
       const formData = new FormData(form);
+      const secVal = formData.get('section');
       const data = {
         judul: formData.get('judul'),
         link: formData.get('link'),
-        section: formData.get('section')
+        section: secVal
       };
 
       const result = await apiRequest('add_link', data);
 
       if (result && result.success) {
+        expandedSectionKeys.add(secVal);
         showMessage(result.message, '#059669');
         form.reset();
         loadLinks();
