@@ -195,6 +195,139 @@
 
     h3 i { color: var(--indigo); }
 
+    .sections-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-manager-row {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      transition: 0.2s ease;
+    }
+
+    .section-manager-row.disabled-sec {
+      opacity: 0.62;
+      background: #f1f5f9;
+    }
+
+    .sec-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+      flex-wrap: wrap;
+    }
+
+    .sec-order-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sec-key-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: #e2e8f0;
+      color: var(--navy);
+      padding: 4px 9px;
+      border-radius: 8px;
+      min-width: 58px;
+      text-align: center;
+    }
+
+    .sec-input-title {
+      flex: 1;
+      min-width: 150px;
+      padding: 8px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .sec-input-badge {
+      width: 115px;
+      padding: 8px 11px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .sec-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-move {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--navy);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      transition: 0.15s ease;
+    }
+
+    .btn-move:hover:not(:disabled) {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #ffffff;
+    }
+
+    .btn-move:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-save-sec {
+      background: var(--indigo);
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .btn-save-sec:hover {
+      background: var(--navy);
+    }
+
     form.bento-form {
       display: flex;
       flex-wrap: wrap;
@@ -288,16 +421,13 @@
       font-weight: 800;
       padding: 3px 9px;
       border-radius: 999px;
-    }
-
-    .section-pill.top {
-      background: #fef08a;
-      color: #713f12;
-    }
-
-    .section-pill.auto {
       background: var(--indigo-soft);
       color: var(--indigo);
+    }
+
+    .section-pill.TOP {
+      background: #fef08a;
+      color: #713f12;
     }
 
     .status-wrap {
@@ -504,7 +634,7 @@
         <span class="welcome-tag">Control Panel</span>
         <h2>Selamat Datang, <span id="current-username">Admin</span>!</h2>
       </div>
-      <div style="font-size: 0.85rem; opacity: 0.9;">Kelola section custom, link ujian & akun operator CBT</div>
+      <div style="font-size: 0.85rem; opacity: 0.9;">Kelola section, urutan tampil, toggle serentak & akun operator CBT</div>
     </div>
 
     <div class="stats-strip">
@@ -520,14 +650,13 @@
 
     <div id="message"></div>
 
-    <!-- PENGATURAN SECTION CUSTOM PALING ATAS -->
+    <!-- PENGATURAN PER-SECTION, URUTAN & TOGGLE SERENTAK -->
     <div class="bento-box">
-      <h3><i class="fas fa-layer-group"></i> Custom Section Paling Atas</h3>
-      <form id="configForm" class="bento-form" style="margin-bottom: 0;">
-        <input type="text" id="cfg-title" name="top_section_title" placeholder="Nama Section Atas (mis. Ujian Susulan / Ruang Khusus)" required />
-        <input type="text" id="cfg-badge" name="top_section_badge" placeholder="Label Badge (mis. Utama / Prioritas)" style="max-width: 220px;" required />
-        <button type="submit" id="saveConfigBtn">Simpan Section</button>
-      </form>
+      <h3><i class="fas fa-layer-group"></i> Pengaturan Section, Urutan &amp; Toggle Serentak</h3>
+      <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px;">
+        Gunakan panah <strong>Naik/Turun</strong> untuk mengatur urutan tampil di halaman siswa, ubah nama/badge tiap section, atau gunakan <strong>Toggle</strong> untuk menyalakan/mematikan seluruh link pada section tersebut sekaligus.
+      </p>
+      <div id="sections-list" class="sections-list"></div>
     </div>
 
     <!-- TAMBAH & DAFTAR LINK -->
@@ -536,9 +665,12 @@
       <form id="addLinkForm" class="bento-form">
         <input type="text" name="judul" placeholder="Judul (mis. XI-4 atau Ruang A)" required />
         <input type="url" name="link" placeholder="URL Link" required />
-        <select name="section" title="Penempatan Section">
-          <option value="auto">Otomatis (Kelas X / XI / XII)</option>
-          <option value="top">Section Custom (Paling Atas)</option>
+        <select name="section" id="add-section" title="Pilih Section">
+          <option value="TOP">Section Custom (TOP)</option>
+          <option value="X">Kelas X</option>
+          <option value="XI">Kelas XI</option>
+          <option value="XII">Kelas XII</option>
+          <option value="OTHER">Ruang Lainnya</option>
         </select>
         <button type="submit">Tambah Link</button>
       </form>
@@ -600,10 +732,13 @@
           <input type="url" id="edit-link" name="link" required>
         </div>
         <div class="modal-field">
-          <label for="edit-section">Penempatan Section</label>
+          <label for="edit-section">Section</label>
           <select id="edit-section" name="section">
-            <option value="auto">Otomatis (Kelas X / XI / XII)</option>
-            <option value="top">Section Custom (Paling Atas)</option>
+            <option value="TOP">Section Custom (TOP)</option>
+            <option value="X">Kelas X</option>
+            <option value="XI">Kelas XI</option>
+            <option value="XII">Kelas XII</option>
+            <option value="OTHER">Ruang Lainnya</option>
           </select>
         </div>
         <div class="modal-actions">
@@ -621,6 +756,7 @@
     let sessionToken = localStorage.getItem('sessionToken');
     let currentUsername = localStorage.getItem('currentUsername');
     let cachedLinks = [];
+    let cachedSections = [];
 
     document.addEventListener('DOMContentLoaded', function() {
       if (!sessionToken || !currentUsername) {
@@ -630,7 +766,7 @@
       }
 
       document.getElementById('current-username').textContent = currentUsername;
-      loadConfig();
+      loadSections();
       loadLinks();
       loadAdmins();
     });
@@ -666,34 +802,149 @@
       }
     }
 
-    async function loadConfig() {
-      const result = await apiRequest('get_config');
-      if (result && result.success && result.data) {
-        document.getElementById('cfg-title').value = result.data.top_section_title || 'Ujian Susulan / Ruang Khusus';
-        document.getElementById('cfg-badge').value = result.data.top_section_badge || 'Utama';
+    async function loadSections() {
+      const result = await apiRequest('get_sections');
+      if (result && result.success && Array.isArray(result.data)) {
+        cachedSections = result.data;
+        renderSectionsManager(result.data);
+        syncSectionSelects(result.data);
       }
     }
 
-    document.getElementById('configForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      const btn = document.getElementById('saveConfigBtn');
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
+    function syncSectionSelects(sections) {
+      const addSel = document.getElementById('add-section');
+      const editSel = document.getElementById('edit-section');
+      const prevAdd = addSel.value;
+      const prevEdit = editSel.value;
 
-      const result = await apiRequest('save_config', {
-        top_section_title: document.getElementById('cfg-title').value.trim(),
-        top_section_badge: document.getElementById('cfg-badge').value.trim()
-      });
+      const optionsHtml = sections.map(s =>
+        `<option value="${escapeHtml(s.key)}">${escapeHtml(s.title)} (${escapeHtml(s.key)})</option>`
+      ).join('');
 
-      if (result && result.success) {
-        showMessage(result.message || 'Section atas diperbarui', '#059669');
-      } else {
-        showMessage(result?.error || 'Gagal menyimpan pengaturan section', '#dc2626');
+      addSel.innerHTML = optionsHtml;
+      editSel.innerHTML = optionsHtml;
+
+      if (prevAdd && [...addSel.options].some(o => o.value === prevAdd)) addSel.value = prevAdd;
+      if (prevEdit && [...editSel.options].some(o => o.value === prevEdit)) editSel.value = prevEdit;
+    }
+
+    function renderSectionsManager(sections) {
+      const container = document.getElementById('sections-list');
+      if (!sections || sections.length === 0) {
+        container.innerHTML = '';
+        return;
       }
 
-      btn.disabled = false;
-      btn.textContent = 'Simpan Section';
-    });
+      container.innerHTML = sections.map((sec, idx) => {
+        const isEnabled = sec.enabled !== false;
+        const linkCount = cachedLinks.filter(l => String(l.section || '').toUpperCase() === sec.key).length;
+
+        return `
+          <div class="section-manager-row ${isEnabled ? '' : 'disabled-sec'}" data-key="${escapeHtml(sec.key)}">
+            <div class="sec-left">
+              <span class="sec-order-badge" title="Urutan ke-${idx + 1}">${idx + 1}</span>
+              <span class="sec-key-pill">${escapeHtml(sec.key)}</span>
+              <input type="text" class="sec-input-title" value="${escapeHtml(sec.title)}" placeholder="Nama Section" aria-label="Nama Section ${escapeHtml(sec.key)}">
+              <input type="text" class="sec-input-badge" value="${escapeHtml(sec.badge)}" placeholder="Badge" aria-label="Badge ${escapeHtml(sec.key)}">
+              <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">${linkCount} link</span>
+            </div>
+            <div class="sec-right">
+              <button type="button" class="btn-move" onclick="moveSection('${escapeHtml(sec.key)}', -1)" ${idx === 0 ? 'disabled' : ''} title="Naikkan urutan">
+                <i class="fas fa-arrow-up"></i>
+              </button>
+              <button type="button" class="btn-move" onclick="moveSection('${escapeHtml(sec.key)}', 1)" ${idx === sections.length - 1 ? 'disabled' : ''} title="Turunkan urutan">
+                <i class="fas fa-arrow-down"></i>
+              </button>
+              <button type="button" class="btn-save-sec" onclick="saveSectionRow('${escapeHtml(sec.key)}', this)">Simpan</button>
+              <div class="status-wrap" title="Aktifkan/Matikan serentak seluruh link di section ini">
+                <label class="switch">
+                  <input type="checkbox" ${isEnabled ? 'checked' : ''} onchange="toggleSectionSerentak('${escapeHtml(sec.key)}', this)">
+                  <span class="slider"></span>
+                </label>
+                <span class="status-label ${isEnabled ? 'on' : 'off'}">${isEnabled ? 'Aktif' : 'Mati'}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function moveSection(key, delta) {
+      const idx = cachedSections.findIndex(s => s.key === key);
+      if (idx < 0) return;
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= cachedSections.length) return;
+
+      const updated = cachedSections.slice();
+      const [moved] = updated.splice(idx, 1);
+      updated.splice(targetIdx, 0, moved);
+
+      cachedSections = updated;
+      renderSectionsManager(cachedSections);
+
+      const res = await apiRequest('reorder_sections', {
+        order: JSON.stringify(updated.map(s => s.key))
+      });
+
+      if (res && res.success) {
+        if (Array.isArray(res.data)) {
+          cachedSections = res.data;
+          renderSectionsManager(cachedSections);
+        }
+        showMessage(res.message || 'Urutan section diperbarui', '#059669');
+      } else {
+        showMessage(res?.error || 'Gagal menyimpan urutan section', '#dc2626');
+        loadSections();
+      }
+    }
+
+    async function saveSectionRow(key, btnEl) {
+      const row = document.querySelector(`.section-manager-row[data-key="${key}"]`);
+      if (!row) return;
+
+      const title = row.querySelector('.sec-input-title').value.trim();
+      const badge = row.querySelector('.sec-input-badge').value.trim();
+      if (!title) {
+        showMessage('Nama section tidak boleh kosong', '#dc2626');
+        return;
+      }
+
+      btnEl.disabled = true;
+      const prevText = btnEl.textContent;
+      btnEl.textContent = '...';
+
+      const res = await apiRequest('save_section', { key, title, badge });
+
+      btnEl.disabled = false;
+      btnEl.textContent = prevText;
+
+      if (res && res.success) {
+        if (Array.isArray(res.data)) {
+          cachedSections = res.data;
+          renderSectionsManager(cachedSections);
+          syncSectionSelects(cachedSections);
+        }
+        showMessage(res.message || 'Section tersimpan', '#059669');
+      } else {
+        showMessage(res?.error || 'Gagal menyimpan section', '#dc2626');
+      }
+    }
+
+    async function toggleSectionSerentak(key, checkboxEl) {
+      const newStatus = checkboxEl.checked ? 'aktif' : 'nonaktif';
+      checkboxEl.disabled = true;
+
+      const res = await apiRequest('toggle_section', { key, status: newStatus });
+
+      if (res && res.success) {
+        showMessage(res.message || `Section ${key} diubah menjadi ${newStatus}`, '#059669');
+        await Promise.all([loadSections(), loadLinks()]);
+      } else {
+        checkboxEl.checked = !checkboxEl.checked;
+        checkboxEl.disabled = false;
+        showMessage(res?.error || 'Gagal mengubah status section serentak', '#dc2626');
+      }
+    }
 
     async function loadLinks() {
       const loading = document.getElementById('links-loading');
@@ -704,15 +955,22 @@
 
       if (result && result.success) {
         cachedLinks = result.data;
-        if (result.config) {
-          document.getElementById('cfg-title').value = result.config.top_section_title || 'Ujian Susulan / Ruang Khusus';
-          document.getElementById('cfg-badge').value = result.config.top_section_badge || 'Utama';
+        if (Array.isArray(result.sections)) {
+          cachedSections = result.sections;
+          renderSectionsManager(cachedSections);
+          syncSectionSelects(cachedSections);
         }
         document.getElementById('totalLinksCount').textContent = result.data.length;
         displayLinks(result.data);
       } else {
         showMessage(result?.error || 'Gagal memuat links', '#dc2626');
       }
+    }
+
+    function getSectionLabel(key) {
+      const k = String(key || 'OTHER').toUpperCase();
+      const found = cachedSections.find(s => s.key === k);
+      return found ? found.title : k;
     }
 
     function displayLinks(links) {
@@ -724,7 +982,7 @@
         const isActive = link.status === undefined || link.status === '' ||
                          String(link.status).toLowerCase() === 'aktif' ||
                          link.status === true || link.status === 1;
-        const isTop = String(link.section || '').toLowerCase() === 'top';
+        const secKey = String(link.section || 'OTHER').toUpperCase();
 
         html += `
           <tr data-id="${link.id}" class="${isActive ? '' : 'row-inactive'}">
@@ -739,9 +997,7 @@
               </div>
             </td>
             <td>
-              <span class="section-pill ${isTop ? 'top' : 'auto'}">
-                ${isTop ? 'Paling Atas' : 'Otomatis'}
-              </span>
+              <span class="section-pill ${escapeHtml(secKey)}">${escapeHtml(getSectionLabel(secKey))}</span>
             </td>
             <td><strong>${escapeHtml(link.judul)}</strong></td>
             <td><a href="${escapeHtml(link.link)}" target="_blank">${escapeHtml(link.link)}</a></td>
@@ -782,7 +1038,7 @@
       document.getElementById('edit-id').value = item.id;
       document.getElementById('edit-judul').value = item.judul;
       document.getElementById('edit-link').value = item.link;
-      document.getElementById('edit-section').value = String(item.section || '').toLowerCase() === 'top' ? 'top' : 'auto';
+      document.getElementById('edit-section').value = String(item.section || 'OTHER').toUpperCase();
       document.getElementById('editModal').classList.remove('hidden');
     }
 
