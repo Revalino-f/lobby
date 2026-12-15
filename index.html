@@ -57,7 +57,6 @@
       padding: 0 14px;
     }
 
-    /* ===== SLIM FLOATING CAPSULE HEADER ===== */
     .header {
       position: sticky;
       top: 8px;
@@ -143,7 +142,6 @@
       transform: translateY(-1px);
     }
 
-    /* ===== COMPACT CUTE PURPLE BANNER ===== */
     .portal-main {
       padding: 14px 0 36px;
     }
@@ -231,7 +229,6 @@
       box-shadow: 0 4px 12px rgba(20, 17, 54, 0.15);
     }
 
-    /* ===== TOOLBAR: CUTE PILL TABS + SEARCH ===== */
     .toolbar {
       background: var(--surface);
       border: 1.5px solid #ffffff;
@@ -368,7 +365,6 @@
       transform: rotate(30deg);
     }
 
-    /* ===== AUTO-GROUPED CUTE CARDS ===== */
     .groups-stack {
       display: flex;
       flex-direction: column;
@@ -426,7 +422,6 @@
       border-radius: 999px;
     }
 
-    /* Grid padat: 6 kolom di PC, 3 kolom di HP */
     .class-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -497,7 +492,6 @@
       100% { background-position: -200% 0; }
     }
 
-    /* ===== COMPACT INFO & CONTACT ===== */
     .bottom-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -552,7 +546,6 @@
       display: block;
     }
 
-    /* ===== FOOTER ===== */
     .footer {
       background: var(--navy);
       color: #cbd5e1;
@@ -565,7 +558,6 @@
     .footer strong { color: var(--lime); }
     .footer a { color: var(--pink); font-weight: 700; }
 
-    /* ===== TOAST ===== */
     .toast-overlay {
       position: fixed;
       inset: 0;
@@ -622,7 +614,6 @@
       color: var(--muted);
     }
 
-    /* ===== MOBILE RESPONSIVE TUNING ===== */
     @media (max-width: 640px) {
       .hide-mobile { display: none; }
 
@@ -666,7 +657,6 @@
         width: 100%;
       }
 
-      /* 3 kolom rapat di layar HP */
       .class-grid {
         grid-template-columns: repeat(3, 1fr);
         gap: 7px;
@@ -692,7 +682,6 @@
 </head>
 <body>
 
-  <!-- Slim Capsule Header -->
   <header class="header">
     <div class="header-inner">
       <a href="index.html" class="logo">
@@ -710,11 +699,9 @@
     </div>
   </header>
 
-  <!-- Main Content -->
   <main class="portal-main">
     <div class="container">
 
-      <!-- Compact Purple Banner -->
       <div class="info-strip">
         <div class="info-strip-left">
           <h1><span class="live-dot"></span> Pilih Ruang Ujian Kelas</h1>
@@ -723,7 +710,6 @@
         <div class="clock-pill" id="liveClock">--:--:--</div>
       </div>
 
-      <!-- Filter Tabs & Search -->
       <div class="toolbar">
         <div class="tabs-scroll" id="gradeTabs">
           <button type="button" class="tab-btn active" data-grade="ALL">
@@ -751,7 +737,6 @@
         </div>
       </div>
 
-      <!-- Auto-Grouped Class List -->
       <div class="groups-stack" id="groupsContainer">
         <div class="group-card">
           <div class="class-grid">
@@ -765,7 +750,6 @@
         </div>
       </div>
 
-      <!-- Compact Info & Contact -->
       <div class="bottom-grid" id="info">
         <div class="info-box">
           <h3><i class="fas fa-sparkles" style="color: var(--purple);"></i> Panduan Singkat CBT</h3>
@@ -786,12 +770,10 @@
     </div>
   </main>
 
-  <!-- Footer -->
   <footer class="footer">
     &copy; <strong>SMAN 1 Porong</strong> &bull; Portal Ujian CBT &bull; Developed by <a href="#">Repalco</a>
   </footer>
 
-  <!-- Toast Modal -->
   <div class="toast-overlay" id="toastOverlay">
     <div class="toast" id="toast">
       <div class="toast-badge"><i class="fas fa-rocket"></i></div>
@@ -966,14 +948,15 @@
         const rows = lines.slice(1).map(line => {
           const values = line.split(',');
           return {
-            id: values[0],
+            id: (values[0] || '').trim(),
             judul: (values[1] || '').trim(),
             link: (values[2] || '').trim(),
-            created_at: values[3],
+            created_at: (values[3] || '').trim(),
+            status: (values[4] || 'aktif').trim().toLowerCase(),
           };
-        }).filter(item => item.judul && item.link);
+        }).filter(item => item.judul && item.link && item.status !== 'nonaktif');
 
-        const currentHash = hashString(rows.map(r => `${r.id}|${r.judul}|${r.link}`).join(';'));
+        const currentHash = hashString(rows.map(r => `${r.id}|${r.judul}|${r.link}|${r.status}`).join(';'));
 
         if (currentHash !== lastDataHash || force) {
           lastDataHash = currentHash;
