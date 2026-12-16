@@ -1,503 +1,422 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SMAN 1 Porong - Portal Ujian CBT</title>
-  <link rel="icon" href="smanip.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMAN 1 Porong CBT — Portal Ruang Ujian</title>
+  <link rel="icon" href="smanip.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
     :root {
-      --bg: #f3f2ff;
-      --surface: #fcfbf7;
-      --card: #ffffff;
-      --purple: #5e50d6;
-      --purple-deep: #4638b8;
-      --purple-soft: #ebe8ff;
-      --navy: #141136;
+      --bg-canvas: #f3f2ff;
+      --surface-cream: #fcfbf7;
+      --card-white: #ffffff;
+      --indigo: #5e50d6;
+      --indigo-dark: #4637be;
+      --indigo-soft: #ebe8ff;
+      --navy: #090e2c;
       --mint: #5ee6ad;
       --sky: #9ad8ff;
       --lime: #dcf663;
       --pink: #fa9be0;
-      --amber: #fde047;
-      --text: #141136;
-      --muted: #64618a;
-      --border: #e4e1fa;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-soft: #e2e8f0;
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-pill: 9999px;
       --spring: all 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
 
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background:
-        radial-gradient(circle at 8% 8%, #e2ddff 0%, transparent 38%),
-        radial-gradient(circle at 92% 14%, #dff4ff 0%, transparent 36%),
-        radial-gradient(circle at 85% 90%, #fde6f6 0%, transparent 40%),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.45;
+        radial-gradient(circle at 12% 10%, #e0dcff 0%, transparent 45%),
+        radial-gradient(circle at 88% 88%, #fce4f5 0%, transparent 45%),
+        var(--bg-canvas);
+      color: var(--text-main);
       min-height: 100vh;
-      -webkit-tap-highlight-color: transparent;
+      display: flex;
+      flex-direction: column;
     }
 
-    a { text-decoration: none; color: inherit; }
-    ul { list-style: none; }
-
-    .container {
+    /* TOP NAVBAR */
+    .navbar {
+      max-width: 1120px;
       width: 100%;
-      max-width: 1060px;
-      margin: 0 auto;
-      padding: 0 14px;
-    }
-
-    .header {
-      position: sticky;
-      top: 8px;
-      z-index: 100;
-      padding: 0 10px;
-      margin-top: 8px;
-    }
-
-    .header-inner {
-      max-width: 1060px;
-      margin: 0 auto;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(12px);
-      border: 1.5px solid #ffffff;
-      border-radius: 999px;
-      padding: 8px 12px 8px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 8px 24px -8px rgba(94, 80, 214, 0.16);
-    }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-    }
-
-    .logo img {
-      width: 30px;
-      height: 30px;
-      object-fit: contain;
-      flex-shrink: 0;
-      transition: var(--spring);
-    }
-
-    .logo:hover img {
-      transform: rotate(-10deg) scale(1.08);
-    }
-
-    .sitename {
-      font-size: 0.96rem;
-      font-weight: 800;
-      color: var(--navy);
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .nav-links a {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 999px;
-      transition: 0.18s ease;
-    }
-
-    .nav-links a:hover {
-      background: var(--purple-soft);
-      color: var(--purple);
-    }
-
-    .nav-links a.btn-admin {
-      background: var(--purple);
-      color: #ffffff;
-      padding: 6px 14px;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      box-shadow: 0 4px 12px rgba(94, 80, 214, 0.3);
-    }
-
-    .nav-links a.btn-admin:hover {
-      background: var(--navy);
-      transform: translateY(-1px);
-    }
-
-    .portal-main {
-      padding: 14px 0 36px;
-    }
-
-    .info-strip {
-      background: linear-gradient(135deg, #6757e6 0%, #4d3ec7 100%);
-      color: #ffffff;
-      border-radius: 22px;
-      padding: 15px 18px;
-      margin-bottom: 12px;
+      margin: 18px auto 0;
+      padding: 0 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 12px 26px -10px rgba(94, 80, 214, 0.48);
     }
 
-    .info-strip::before {
-      content: '';
-      position: absolute;
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      background: rgba(220, 246, 99, 0.16);
-      top: -45px;
-      right: 18%;
-      pointer-events: none;
+    .brand-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 1rem;
     }
 
-    .info-strip::after {
-      content: '';
-      position: absolute;
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
-      background: rgba(250, 155, 224, 0.18);
-      bottom: -35px;
-      left: 35%;
-      pointer-events: none;
+    .brand-wrap img {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #ffffff;
+      padding: 2px;
+      box-shadow: 0 4px 12px rgba(9, 14, 44, 0.08);
     }
 
-    .info-strip-left {
-      position: relative;
-      z-index: 2;
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .info-strip-left h1 {
-      font-size: 1.1rem;
+    .nav-link {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      transition: 0.18s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--navy);
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    .btn-admin {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      background: var(--indigo);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 8px 20px -6px rgba(94, 80, 214, 0.45);
+      transition: var(--spring);
+    }
+
+    .btn-admin:hover {
+      background: var(--navy);
+      transform: translateY(-1px);
+    }
+
+    /* MAIN SHELL */
+    .main-shell {
+      max-width: 1120px;
+      width: 100%;
+      margin: 16px auto 32px;
+      padding: 0 18px;
+      flex: 1;
+    }
+
+    .portal-card {
+      background: var(--surface-cream);
+      border-radius: 34px;
+      padding: 24px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 24px 55px -18px rgba(30, 27, 75, 0.12);
+    }
+
+    /* HERO BANNER */
+    .hero-banner {
+      background: linear-gradient(135deg, #6253df 0%, #4d3ec7 100%);
+      border-radius: 24px;
+      padding: 22px 26px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      box-shadow: 0 14px 30px -10px rgba(94, 80, 214, 0.4);
+    }
+
+    .hero-title {
+      font-size: 1.35rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       display: flex;
       align-items: center;
       gap: 8px;
+      margin-bottom: 4px;
     }
 
-    .live-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--lime);
-      box-shadow: 0 0 10px var(--lime);
-      flex-shrink: 0;
-    }
-
-    .info-strip-left p {
-      font-size: 0.78rem;
+    .hero-subtitle {
+      font-size: 0.84rem;
       color: rgba(255, 255, 255, 0.88);
-      margin-top: 2px;
+      font-weight: 500;
     }
 
     .clock-pill {
-      position: relative;
-      z-index: 2;
       background: var(--lime);
       color: var(--navy);
-      padding: 6px 13px;
-      border-radius: 999px;
-      font-size: 0.82rem;
       font-weight: 800;
-      font-variant-numeric: tabular-nums;
+      font-size: 0.82rem;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
       white-space: nowrap;
-      flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(20, 17, 54, 0.15);
     }
 
-    .toolbar {
-      background: var(--surface);
-      border: 1.5px solid #ffffff;
-      border-radius: 20px;
-      padding: 10px;
-      margin-bottom: 14px;
+    /* TOOLBAR FILTER & SEARCH */
+    .toolbar-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
-      box-shadow: 0 8px 24px -10px rgba(94, 80, 214, 0.12);
+      margin-bottom: 18px;
     }
 
-    .tabs-scroll {
+    .filter-pills {
       display: flex;
       align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .tabs-scroll::-webkit-scrollbar { display: none; }
-
-    .tab-btn {
-      border: 1.5px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
+    .filter-btn {
+      border: 1.5px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--navy);
       font-family: inherit;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 800;
-      padding: 7px 13px;
-      border-radius: 999px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      white-space: nowrap;
       transition: var(--spring);
     }
 
-    .tab-btn:hover {
-      border-color: var(--purple);
-      color: var(--purple);
-      transform: translateY(-1px);
-    }
-
-    .tab-btn.active {
-      background: var(--purple);
-      color: #ffffff;
-      border-color: var(--purple);
-      box-shadow: 0 4px 12px rgba(94, 80, 214, 0.28);
-    }
-
-    .tab-badge {
-      font-size: 0.68rem;
+    .filter-btn span {
+      background: #f1f5f9;
+      color: var(--text-muted);
+      font-size: 0.72rem;
       padding: 1px 7px;
-      border-radius: 999px;
-      background: var(--purple-soft);
-      color: var(--purple);
+      border-radius: var(--radius-pill);
     }
 
-    .tab-btn.active .tab-badge {
-      background: rgba(255, 255, 255, 0.24);
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--indigo);
+      border-color: var(--indigo);
       color: #ffffff;
     }
 
-    .search-box {
+    .filter-btn.active span,
+    .filter-btn:hover span {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .search-box-wrap {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex: 1;
-      min-width: 200px;
-      max-width: 300px;
+      gap: 8px;
+      flex: 0 1 290px;
+      min-width: 220px;
     }
 
-    .search-field {
+    .search-input-box {
       position: relative;
       flex: 1;
     }
 
-    .search-field i {
+    .search-input-box i {
       position: absolute;
       left: 12px;
       top: 50%;
       transform: translateY(-50%);
+      color: var(--text-muted);
       font-size: 0.78rem;
-      color: var(--purple);
     }
 
-    .search-field input {
+    .search-input-box input {
       width: 100%;
-      height: 36px;
-      padding: 0 12px 0 32px;
-      border: 1.5px solid var(--border);
-      border-radius: 999px;
-      background: var(--card);
+      padding: 8px 12px 8px 34px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      background: #ffffff;
       font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 700;
+      font-size: 0.82rem;
+      font-weight: 600;
       color: var(--navy);
       outline: none;
       transition: 0.2s ease;
     }
 
-    .search-field input::placeholder {
-      color: var(--muted);
-      font-weight: 500;
+    .search-input-box input:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(94, 80, 214, 0.12);
     }
 
-    .search-field input:focus {
-      border-color: var(--purple);
-      box-shadow: 0 0 0 3px rgba(94, 80, 214, 0.14);
-    }
-
-    .btn-sync {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1.5px solid var(--border);
-      background: var(--purple-soft);
-      color: var(--purple);
+    .btn-refresh {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--navy);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
+      font-size: 0.82rem;
       transition: var(--spring);
+      flex-shrink: 0;
     }
 
-    .btn-sync:hover {
-      background: var(--purple);
-      color: #ffffff;
-      transform: rotate(30deg);
+    .btn-refresh:hover {
+      background: var(--indigo-soft);
+      color: var(--indigo);
     }
 
-    .groups-stack {
+    /* SECTION CARDS */
+    .sections-stack {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
+      margin-bottom: 18px;
     }
 
-    .group-card {
-      background: var(--surface);
-      border: 1.5px solid #ffffff;
-      border-radius: 22px;
-      padding: 15px;
-      box-shadow: 0 10px 26px -12px rgba(94, 80, 214, 0.12);
+    .grade-card {
+      background: var(--card-white);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 20px 22px;
+      box-shadow: 0 10px 26px -12px rgba(30, 27, 75, 0.06);
     }
 
-    .group-card.TOP-card {
-      background: linear-gradient(135deg, #fffdf2 0%, #f8f6ff 100%);
-      border: 1.5px solid #e9d5ff;
-      box-shadow: 0 12px 28px -10px rgba(94, 80, 214, 0.18);
-    }
-
-    .group-head {
+    .grade-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 11px;
-      padding-bottom: 9px;
-      border-bottom: 1.5px dashed var(--border);
+      gap: 10px;
+      margin-bottom: 16px;
     }
 
-    .group-head-left {
+    .grade-title-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .pill-tag {
-      font-size: 0.7rem;
+    .grade-badge {
+      background: #d1fae5;
+      color: #059669;
+      font-size: 0.72rem;
       font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 999px;
-      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
     }
 
-    .tag-TOP   { background: var(--amber); color: #422006; }
-    .tag-X     { background: var(--mint);  color: #052e16; }
-    .tag-XI    { background: var(--sky);   color: #082f49; }
-    .tag-XII   { background: var(--pink);  color: #4a044e; }
-    .tag-OTHER { background: var(--lime);  color: #1a2e05; }
-
-    .group-head h2 {
-      font-size: 0.94rem;
+    .grade-header h2 {
+      font-size: 1.02rem;
       font-weight: 800;
       color: var(--navy);
     }
 
-    .group-count {
-      font-size: 0.73rem;
+    .room-count-pill {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      font-size: 0.74rem;
       font-weight: 800;
-      background: var(--purple-soft);
-      color: var(--purple);
-      padding: 3px 10px;
-      border-radius: 999px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
     }
 
-    .class-grid {
+    .rooms-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 9px;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
     }
 
-    .class-btn {
+    .room-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding: 11px 13px;
-      background: var(--card);
-      border: 1.5px solid var(--border);
+      padding: 12px 14px;
       border-radius: 14px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      color: var(--navy);
+      text-decoration: none;
       font-weight: 800;
-      font-size: 0.92rem;
-      color: var(--navy);
-      cursor: pointer;
+      font-size: 0.88rem;
       transition: var(--spring);
-      box-shadow: 0 3px 8px rgba(94, 80, 214, 0.04);
     }
 
-    .class-btn span:first-child {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .room-card:hover {
+      background: #ffffff;
+      border-color: var(--indigo);
+      color: var(--indigo);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -10px rgba(94, 80, 214, 0.25);
     }
 
-    .class-btn:hover {
-      background: var(--purple);
-      border-color: var(--purple);
-      color: #ffffff;
-      transform: translateY(-3px) scale(1.02);
-      box-shadow: 0 10px 20px -6px rgba(94, 80, 214, 0.42);
+    .room-card i {
+      font-size: 0.72rem;
+      color: var(--text-muted);
     }
 
-    .class-btn:active {
-      transform: scale(0.96);
+    .room-card:hover i {
+      color: var(--indigo);
+      transform: translateX(2px);
     }
 
-    .class-btn .arrow-dot {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--purple-soft);
-      color: var(--purple);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.66rem;
-      flex-shrink: 0;
-      transition: 0.18s ease;
+    /* SKELETON LOADING */
+    .skeleton-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 20px 22px;
+      margin-bottom: 14px;
     }
 
-    .class-btn:hover .arrow-dot {
-      background: var(--lime);
-      color: var(--navy);
-    }
-
-    .class-btn.loading {
-      pointer-events: none;
-      opacity: 0.6;
-    }
-
-    .skeleton {
-      height: 45px;
-      border-radius: 14px;
-      background: linear-gradient(90deg, #ede9fe 25%, #ddd6fe 50%, #ede9fe 75%);
+    .skeleton-line {
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
       background-size: 200% 100%;
-      animation: shimmer 1.2s infinite;
+      animation: shimmer 1.3s infinite;
+      margin-bottom: 14px;
+      width: 180px;
+    }
+
+    .skeleton-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .skeleton-box {
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s infinite;
     }
 
     @keyframes shimmer {
@@ -505,458 +424,411 @@
       100% { background-position: -200% 0; }
     }
 
-    .bottom-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-top: 18px;
-    }
-
-    .info-box {
-      background: var(--surface);
-      border: 1.5px solid #ffffff;
+    .empty-state {
+      text-align: center;
+      padding: 32px 20px;
+      background: #ffffff;
+      border: 1.5px dashed #cbd5e1;
       border-radius: 22px;
-      padding: 16px;
-      box-shadow: 0 10px 26px -12px rgba(94, 80, 214, 0.12);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.9rem;
     }
 
-    .info-box h3 {
+    /* INFO & MAP FOOTER CARDS */
+    .bottom-info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .info-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 18px 20px;
+    }
+
+    .info-card h3 {
       font-size: 0.92rem;
       font-weight: 800;
       color: var(--navy);
       margin-bottom: 10px;
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
     }
 
     .info-list {
+      list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      font-size: 0.8rem;
-      color: var(--muted);
+      gap: 7px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
     }
 
     .info-list li {
       display: flex;
       align-items: flex-start;
-      gap: 9px;
+      gap: 8px;
     }
 
     .info-list i {
-      color: var(--purple);
+      color: var(--indigo);
       margin-top: 3px;
-      width: 14px;
-      text-align: center;
+      font-size: 0.76rem;
     }
 
-    .map-frame {
-      width: 100%;
-      height: 165px;
-      border: 1.5px solid var(--border);
+    .map-frame-wrap {
+      position: relative;
       border-radius: 14px;
-      display: block;
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+      height: 150px;
     }
 
-    .footer {
+    .map-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .maps-ext-btn {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: #ffffff;
+      color: var(--navy);
+      text-decoration: none;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* FOOTER */
+    .site-footer {
       background: var(--navy);
       color: #cbd5e1;
       text-align: center;
-      padding: 20px 14px;
+      padding: 14px 18px;
       font-size: 0.78rem;
-      border-radius: 26px 26px 0 0;
+      font-weight: 600;
     }
 
-    .footer strong { color: var(--lime); }
-    .footer a { color: var(--pink); font-weight: 700; }
-
-    .toast-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 17, 54, 0.45);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 999;
-      padding: 16px;
+    .site-footer a {
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
     }
 
-    .toast-overlay.show { display: flex; }
-
-    .toast {
-      background: var(--surface);
-      padding: 24px;
-      border-radius: 24px;
-      text-align: center;
-      max-width: 300px;
-      width: 100%;
-      border: 2px solid #ffffff;
-      box-shadow: 0 22px 44px rgba(20, 17, 54, 0.25);
-      animation: popIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.88); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    .toast-badge {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: var(--mint);
-      color: #052e16;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 10px;
-      font-size: 1.2rem;
-    }
-
-    .toast h3 {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--navy);
-      margin-bottom: 4px;
-    }
-
-    .toast p {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    @media (max-width: 640px) {
-      .hide-mobile { display: none; }
-
-      .info-strip {
-        padding: 12px 14px;
-        border-radius: 18px;
-      }
-
-      .info-strip-left h1 {
-        font-size: 0.95rem;
-      }
-
-      .info-strip-left p {
-        font-size: 0.72rem;
-      }
-
-      .clock-pill {
-        font-size: 0.74rem;
-        padding: 5px 10px;
-      }
-
-      .toolbar {
-        padding: 8px;
-        gap: 8px;
-        border-radius: 18px;
-      }
-
-      .tabs-scroll {
-        width: 100%;
-      }
-
-      .tab-btn {
-        flex: 1;
-        justify-content: center;
-        padding: 6px 8px;
-        font-size: 0.73rem;
-      }
-
-      .search-box {
-        max-width: 100%;
-        width: 100%;
-      }
-
-      .class-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 7px;
-      }
-
-      .class-btn {
-        padding: 10px 9px;
-        font-size: 0.84rem;
-        border-radius: 12px;
-      }
-
-      .class-btn .arrow-dot {
-        width: 18px;
-        height: 18px;
-        font-size: 0.58rem;
-      }
-
-      .bottom-grid {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 768px) {
+      .portal-card { padding: 16px; border-radius: 26px; }
+      .bottom-info-grid { grid-template-columns: 1fr; }
+      .search-box-wrap { flex: 1 1 100%; }
     }
   </style>
 </head>
 <body>
 
-  <header class="header">
-    <div class="header-inner">
-      <a href="index.html" class="logo">
-        <img src="smanip.png" alt="SMAN 1 Porong">
-        <span class="sitename">SMAN 1 Porong CBT</span>
-      </a>
-
-      <nav class="nav-links">
-        <a href="#info" class="hide-mobile">Informasi</a>
-        <a href="#kontak" class="hide-mobile">Kontak</a>
-        <a href="adms/admin-login.html" class="btn-admin">
-          <i class="fas fa-shield-halved"></i> Admin
-        </a>
-      </nav>
-    </div>
+  <header class="navbar">
+    <a href="index.html" class="brand-wrap">
+      <img src="smanip.png" alt="Logo SMAN 1 Porong" onerror="this.style.display='none'" />
+      <span>SMAN 1 Porong CBT</span>
+    </a>
+    <nav class="nav-actions">
+      <a href="#panduan" class="nav-link">Informasi</a>
+      <a href="#lokasi" class="nav-link">Kontak</a>
+      <a href="adms/admin.html" class="btn-admin"><i class="fas fa-lock"></i> Admin</a>
+    </nav>
   </header>
 
-  <main class="portal-main">
-    <div class="container">
-
-      <div class="info-strip">
-        <div class="info-strip-left">
-          <h1><span class="live-dot"></span> Pilih Ruang Ujian Kelas</h1>
-          <p>Pastikan klik sesuai kelasmu sendiri dan jangan salah ruang ya!</p>
+  <main class="main-shell">
+    <div class="portal-card">
+      <section class="hero-banner">
+        <div>
+          <h1 class="hero-title"><i class="fas fa-sparkles"></i> Pilih Ruang Ujian Kelas</h1>
+          <p class="hero-subtitle">Pastikan klik sesuai kelasmu sendiri dan jangan salah ruang ya!</p>
         </div>
-        <div class="clock-pill" id="liveClock">--:--:--</div>
-      </div>
+        <div id="liveClockWIB" class="clock-pill">Memuat waktu...</div>
+      </section>
 
-      <div class="toolbar">
-        <div class="tabs-scroll" id="gradeTabs">
-          <button type="button" class="tab-btn active" data-grade="ALL">
-            Semua <span class="tab-badge" id="count-ALL">0</span>
-          </button>
-          <button type="button" class="tab-btn" data-grade="X">
-            Kelas X <span class="tab-badge" id="count-X">0</span>
-          </button>
-          <button type="button" class="tab-btn" data-grade="XI">
-            Kelas XI <span class="tab-badge" id="count-XI">0</span>
-          </button>
-          <button type="button" class="tab-btn" data-grade="XII">
-            Kelas XII <span class="tab-badge" id="count-XII">0</span>
-          </button>
+      <div class="toolbar-row">
+        <div id="filterButtons" class="filter-pills">
+          <button type="button" class="filter-btn active">Semua <span>0</span></button>
         </div>
 
-        <div class="search-box">
-          <div class="search-field">
-            <i class="fas fa-magnifying-glass"></i>
-            <input type="text" id="examSearch" placeholder="Cari kelas atau ruang (mis. XI-4)..." autocomplete="off">
+        <div class="search-box-wrap">
+          <div class="search-input-box">
+            <i class="fas fa-search"></i>
+            <input id="searchInput" type="search" placeholder="Cari kelas atau ruang (mis. XI-4)..." autocomplete="off" />
           </div>
-          <button type="button" class="btn-sync" id="syncBtn" onclick="loadButtons(true)" title="Refresh Data">
-            <i class="fas fa-rotate"></i>
+          <button type="button" id="refreshBtn" class="btn-refresh" title="Muat ulang data ruang ujian">
+            <i class="fas fa-rotate-right"></i>
           </button>
         </div>
       </div>
 
-      <div class="groups-stack" id="groupsContainer">
-        <div class="group-card">
-          <div class="class-grid">
-            <div class="skeleton"></div>
-            <div class="skeleton"></div>
-            <div class="skeleton"></div>
-            <div class="skeleton"></div>
-            <div class="skeleton"></div>
-            <div class="skeleton"></div>
+      <div id="sectionsContainer" class="sections-stack">
+        <div class="skeleton-card">
+          <div class="skeleton-line"></div>
+          <div class="skeleton-grid">
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
           </div>
         </div>
       </div>
 
-      <div class="bottom-grid" id="info">
-        <div class="info-box">
-          <h3><i class="fas fa-sparkles" style="color: var(--purple);"></i> Panduan Singkat CBT</h3>
+      <div class="bottom-info-grid">
+        <section id="panduan" class="info-card">
+          <h3><i class="fas fa-circle-info"></i> Panduan Singkat CBT</h3>
           <ul class="info-list">
             <li><i class="fas fa-check-circle"></i><span>Gunakan browser Chrome terbaru di HP atau komputer laboratorium.</span></li>
             <li><i class="fas fa-check-circle"></i><span>Pilih tombol kelas yang sesuai dengan jadwal ujian saat ini.</span></li>
-            <li><i class="fas fa-map-marker-alt"></i><span>Gondang Selatan, Juwetkenongo, Porong, Sidoarjo.</span></li>
-            <li><i class="fas fa-phone"></i><span>Telp: (0343) 856068, 842032 &bull; sman.porong@yahoo.co.id</span></li>
+            <li><i class="fas fa-location-dot"></i><span>Gondang Selatan, Juwetkenongo, Porong, Sidoarjo.</span></li>
+            <li><i class="fas fa-phone"></i><span>Telp: (0343) 856068, 842032 • sman.porong@yahoo.co.id</span></li>
           </ul>
-        </div>
+        </section>
 
-        <div class="info-box" id="kontak">
-          <h3><i class="fas fa-location-dot" style="color: var(--purple);"></i> Lokasi Sekolah</h3>
-          <iframe class="map-frame" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3955.333906247723!2d112.6871952750025!3d-7.53851489247483!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd7de42404665f9%3A0x136e23ac10955b76!2sSman%201%20Porong%2C%20Gondang%20Selatan%2C%20Juwetkenongo%2C%20Kec.%20Porong%2C%20Kabupaten%20Sidoarjo%2C%20Jawa%20Timur!5e0!3m2!1sen!2sid!4v1742707280877!5m2!1sen!2sid" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-        </div>
+        <section id="lokasi" class="info-card">
+          <h3><i class="fas fa-map-location-dot"></i> Lokasi Sekolah</h3>
+          <div class="map-frame-wrap">
+            <a href="https://maps.google.com/?q=SMAN+1+Porong+Sidoarjo" target="_blank" rel="noopener noreferrer" class="maps-ext-btn">
+              Maps <i class="fas fa-arrow-up-right-from-square"></i>
+            </a>
+            <iframe
+              src="https://www.openstreetmap.org/export/embed.html?bbox=112.685%2C-7.555%2C112.715%2C-7.530&layer=mapnik&marker=-7.5425%2C112.7000"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              title="Peta Lokasi SMAN 1 Porong">
+            </iframe>
+          </div>
+        </section>
       </div>
-
     </div>
   </main>
 
-  <footer class="footer">
-    &copy; <strong>SMAN 1 Porong</strong> &bull; Portal Ujian CBT &bull; Developed by <a href="#">Repalco</a>
+  <footer class="site-footer">
+    © SMAN 1 Porong • Portal Ujian CBT • Developed by <a href="https://repal.me" target="_blank" rel="noopener noreferrer">Repalco</a>
   </footer>
 
-  <div class="toast-overlay" id="toastOverlay">
-    <div class="toast" id="toast">
-      <div class="toast-badge"><i class="fas fa-rocket"></i></div>
-      <h3>Memuat...</h3>
-      <p>Membuka halaman ujian</p>
-    </div>
-  </div>
-
   <script>
-   const API_URL = 'https://script.google.com/macros/s/AKfycbyvCirb1oZcVDOSs379u4IaqA8_tR-ROguI1Cx2safZLFcbOJbK2tlyBqvIdV4ro3f8Aw/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyvCirb1oZcVDOSs379u4IaqA8_tR-ROguI1Cx2safZLFcbOJbK2tlyBqvIdV4ro3f8Aw/exec';
 
-let publicLinks = [];
-let publicSections = [
-  { key: 'TOP',   title: 'Ujian Susulan / Ruang Khusus', badge: 'Utama', enabled: true, order: 1 },
-  { key: 'X',     title: 'Kelas X',                      badge: 'X',     enabled: true, order: 2 },
-  { key: 'XI',    title: 'Kelas XI',                     badge: 'XI',    enabled: true, order: 3 },
-  { key: 'XII',   title: 'Kelas XII',                    badge: 'XII',   enabled: true, order: 4 },
-  { key: 'OTHER', title: 'Ruang Lainnya',                badge: 'Umum',  enabled: true, order: 5 }
-];
-let activeStudentFilter = 'ALL';
-let searchKeyword = '';
+    const DEFAULT_SECTIONS = [
+      { key: 'TOP',   title: 'Ujian Susulan / Ruang Khusus', badge: 'Utama', enabled: true, order: 1 },
+      { key: 'X',     title: 'Kelas X',                      badge: 'X',     enabled: true, order: 2 },
+      { key: 'XI',    title: 'Kelas XI',                     badge: 'XI',    enabled: true, order: 3 },
+      { key: 'XII',   title: 'Kelas XII',                    badge: 'XII',   enabled: true, order: 4 },
+      { key: 'OTHER', title: 'Ruang Lainnya',                badge: 'Umum',  enabled: true, order: 5 }
+    ];
 
-function isActiveStatus(val) {
-  const s = String(val === undefined || val === null ? 'aktif' : val).trim().toLowerCase();
-  return s !== 'nonaktif' && s !== 'false' && s !== '0' && s !== 'mati';
-}
+    let studentLinks = [];
+    let studentSections = DEFAULT_SECTIONS.slice();
+    let currentFilterKey = 'ALL';
+    let currentSearch = '';
 
-function detectStudentSection(item) {
-  const raw = String(item.section || '').trim().toUpperCase();
-  if (raw === 'TOP' || raw === 'ATAS' || raw === 'CUSTOM') return 'TOP';
-  if (['X', 'XI', 'XII'].includes(raw)) return raw;
+    function updateWIBClock() {
+      const el = document.getElementById('liveClockWIB');
+      if (!el) return;
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).replace(/\./g, '.');
+      el.textContent = `${timeStr} WIB`;
+    }
 
-  const judul = String(item.judul || '').trim().toUpperCase();
-  if (/^XII(\b|[\s\-_./]|\d)/.test(judul)) return 'XII';
-  if (/^XI(\b|[\s\-_./]|\d)/.test(judul)) return 'XI';
-  if (/^X(\b|[\s\-_./]|\d)/.test(judul)) return 'X';
-  return 'OTHER';
-}
+    function isActiveStatus(status) {
+      const s = String(status === undefined || status === null ? 'aktif' : status).trim().toLowerCase();
+      return s !== 'nonaktif' && s !== 'false' && s !== '0' && s !== 'mati';
+    }
 
-async function fetchStudentLinks() {
-  try {
-    const url = `${API_URL}?action=get_public_links&_t=${Date.now()}`;
-    const res = await fetch(url, { cache: 'no-store' });
-    const json = await res.json();
+    function resolveSection(item) {
+      const raw = String(item.section || '').trim().toUpperCase();
+      if (raw === 'TOP' || raw === 'ATAS' || raw === 'CUSTOM') return 'TOP';
+      if (['X', 'XI', 'XII'].includes(raw)) return raw;
 
-    if (json && json.success) {
-      if (Array.isArray(json.sections) && json.sections.length > 0) {
-        publicSections = json.sections
-          .map((s, idx) => ({
-            key: String(s.key || '').toUpperCase(),
-            title: s.title || s.key,
-            badge: s.badge || s.key,
-            enabled: s.enabled !== false,
-            order: Number(s.order) || (idx + 1)
-          }))
-          .sort((a, b) => a.order - b.order);
+      const judul = String(item.judul || '').trim().toUpperCase();
+      if (/^XII(\b|[\s\-_./]|\d)/.test(judul)) return 'XII';
+      if (/^XI(\b|[\s\-_./]|\d)/.test(judul)) return 'XI';
+      if (/^X(\b|[\s\-_./]|\d)/.test(judul)) return 'X';
+      return 'OTHER';
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = String(text || '');
+      return div.innerHTML;
+    }
+
+    async function loadStudentPortalData() {
+      const refreshBtn = document.getElementById('refreshBtn');
+      if (refreshBtn) refreshBtn.querySelector('i').classList.add('fa-spin');
+
+      try {
+        const endpoint = `${API_URL}?action=get_public_links&_t=${Date.now()}`;
+        const response = await fetch(endpoint, { cache: 'no-store' });
+        const payload = await response.json();
+
+        if (payload && payload.success) {
+          if (Array.isArray(payload.sections) && payload.sections.length > 0) {
+            studentSections = payload.sections
+              .map((sec, index) => ({
+                key: String(sec.key || '').trim().toUpperCase(),
+                title: sec.title || sec.key,
+                badge: sec.badge || sec.key,
+                enabled: sec.enabled !== false,
+                order: Number(sec.order) || (index + 1)
+              }))
+              .filter(sec => sec.key)
+              .sort((a, b) => a.order - b.order);
+          }
+
+          const sectionEnabledMap = {};
+          studentSections.forEach(sec => {
+            sectionEnabledMap[sec.key] = sec.enabled !== false;
+          });
+
+          studentLinks = (payload.data || [])
+            .map(row => Object.assign({}, row, { section: resolveSection(row) }))
+            .filter(item => {
+              return (
+                item.judul &&
+                item.link &&
+                isActiveStatus(item.status) &&
+                sectionEnabledMap[item.section] !== false
+              );
+            });
+        }
+      } catch (err) {
+        console.error('Gagal memuat data ruang ujian:', err);
+      } finally {
+        if (refreshBtn) refreshBtn.querySelector('i').classList.remove('fa-spin');
       }
 
-      const enabledMap = {};
-      publicSections.forEach(s => {
-        enabledMap[s.key] = s.enabled !== false;
+      renderFilterBar();
+      renderSectionsGrid();
+    }
+
+    function getFilteredLinks() {
+      const q = currentSearch.trim().toLowerCase();
+      return studentLinks.filter(item => {
+        const matchSection = currentFilterKey === 'ALL' || item.section === currentFilterKey;
+        const matchKeyword = !q || String(item.judul || '').toLowerCase().includes(q);
+        return matchSection && matchKeyword;
+      });
+    }
+
+    function renderFilterBar() {
+      const filterBar = document.getElementById('filterButtons');
+      if (!filterBar) return;
+
+      const totalActive = studentLinks.length;
+      let html = `
+        <button type="button" class="filter-btn ${currentFilterKey === 'ALL' ? 'active' : ''}" onclick="selectStudentFilter('ALL')">
+          Semua <span>${totalActive}</span>
+        </button>
+      `;
+
+      studentSections.forEach(sec => {
+        if (sec.enabled === false) return;
+        const count = studentLinks.filter(l => l.section === sec.key).length;
+        if (count === 0 && sec.key !== 'TOP') return;
+
+        html += `
+          <button type="button" class="filter-btn ${currentFilterKey === sec.key ? 'active' : ''}" onclick="selectStudentFilter('${escapeHtml(sec.key)}')">
+            ${escapeHtml(sec.title)} <span>${count}</span>
+          </button>
+        `;
       });
 
-      publicLinks = (json.data || [])
-        .filter(item => {
-          const secKey = detectStudentSection(item);
-          return item.judul && item.link && isActiveStatus(item.status) && enabledMap[secKey] !== false;
-        })
-        .map(item => Object.assign({}, item, { section: detectStudentSection(item) }));
+      filterBar.innerHTML = html;
     }
-  } catch (err) {
-    console.error('Gagal memuat data ruang ujian:', err);
-  }
 
-  renderStudentFilters();
-  renderStudentRooms();
-}
+    function selectStudentFilter(key) {
+      currentFilterKey = key;
+      renderFilterBar();
+      renderSectionsGrid();
+    }
 
-function getFilteredStudentLinks() {
-  return publicLinks.filter(item => {
-    const matchSec = activeStudentFilter === 'ALL' || item.section === activeStudentFilter;
-    const q = searchKeyword.trim().toLowerCase();
-    const matchSearch = !q || String(item.judul || '').toLowerCase().includes(q);
-    return matchSec && matchSearch;
-  });
-}
+    function renderSectionsGrid() {
+      const container = document.getElementById('sectionsContainer');
+      if (!container) return;
 
-function renderStudentFilters() {
-  const filterContainer = document.getElementById('filterButtons') || document.querySelector('.filter-pills');
-  if (!filterContainer) return;
+      const filtered = getFilteredLinks();
+      const visibleSections = studentSections.filter(sec => {
+        if (sec.enabled === false) return false;
+        if (currentFilterKey !== 'ALL' && sec.key !== currentFilterKey) return false;
+        return filtered.some(l => l.section === sec.key);
+      });
 
-  const totalCount = publicLinks.length;
-  let html = `<button type="button" class="filter-btn ${activeStudentFilter === 'ALL' ? 'active' : ''}" onclick="setStudentFilter('ALL')">Semua <span>${totalCount}</span></button>`;
-
-  publicSections.forEach(sec => {
-    if (sec.enabled === false) return;
-    const count = publicLinks.filter(l => l.section === sec.key).length;
-    if (count === 0 && sec.key !== 'TOP') return;
-    html += `<button type="button" class="filter-btn ${activeStudentFilter === sec.key ? 'active' : ''}" onclick="setStudentFilter('${sec.key}')">${escapeStudentHtml(sec.title)} <span>${count}</span></button>`;
-  });
-
-  filterContainer.innerHTML = html;
-}
-
-function setStudentFilter(key) {
-  activeStudentFilter = key;
-  renderStudentFilters();
-  renderStudentRooms();
-}
-
-function renderStudentRooms() {
-  const container = document.getElementById('sectionsContainer') || document.getElementById('roomsContainer') || document.querySelector('.rooms-wrapper');
-  if (!container) return;
-
-  const filtered = getFilteredStudentLinks();
-  const sectionsToShow = publicSections.filter(sec => {
-    if (sec.enabled === false) return false;
-    if (activeStudentFilter !== 'ALL' && sec.key !== activeStudentFilter) return false;
-    const secItems = filtered.filter(l => l.section === sec.key);
-    return secItems.length > 0;
-  });
-
-  if (sectionsToShow.length === 0) {
-    container.innerHTML = `<div style="text-align:center; padding:28px; font-weight:700; color:#64748b;">Tidak ada ruang ujian yang aktif saat ini.</div>`;
-    return;
-  }
-
-  container.innerHTML = sectionsToShow.map(sec => {
-    const items = filtered.filter(l => l.section === sec.key);
-    const cardsHtml = items.map(item => `
-      <a href="${escapeStudentHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="room-card">
-        <span>${escapeStudentHtml(item.judul)}</span>
-        <i class="fas fa-chevron-right"></i>
-      </a>
-    `).join('');
-
-    return `
-      <section class="grade-card" data-section="${escapeStudentHtml(sec.key)}">
-        <div class="grade-header">
-          <div class="grade-title-wrap">
-            <span class="grade-badge">${escapeStudentHtml(sec.badge)}</span>
-            <h3>${escapeStudentHtml(sec.title)}</h3>
+      if (visibleSections.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-circle-exclamation" style="font-size:1.3rem; margin-bottom:8px; display:block; color:var(--indigo);"></i>
+            Tidak ada ruang ujian yang aktif atau sesuai pencarian saat ini.
           </div>
-          <span class="room-count-pill">${items.length} ruang</span>
-        </div>
-        <div class="rooms-grid">
-          ${cardsHtml}
-        </div>
-      </section>
-    `;
-  }).join('');
-}
+        `;
+        return;
+      }
 
-function escapeStudentHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = String(str || '');
-  return div.innerHTML;
-}
+      container.innerHTML = visibleSections.map(sec => {
+        const items = filtered.filter(l => l.section === sec.key);
+        const cardsHtml = items.map(item => `
+          <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="room-card">
+            <span>${escapeHtml(item.judul)}</span>
+            <i class="fas fa-chevron-right"></i>
+          </a>
+        `).join('');
 
-document.addEventListener('DOMContentLoaded', () => {
-  const searchInput = document.getElementById('searchInput') || document.querySelector('input[type="search"], input[placeholder*="Cari"]');
-  if (searchInput) {
-    searchInput.addEventListener('input', e => {
-      searchKeyword = e.target.value || '';
-      renderStudentRooms();
+        return `
+          <section class="grade-card" data-section="${escapeHtml(sec.key)}">
+            <div class="grade-header">
+              <div class="grade-title-wrap">
+                <span class="grade-badge">${escapeHtml(sec.badge)}</span>
+                <h2>${escapeHtml(sec.title)}</h2>
+              </div>
+              <span class="room-count-pill">${items.length} ruang</span>
+            </div>
+            <div class="rooms-grid">
+              ${cardsHtml}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateWIBClock();
+      setInterval(updateWIBClock, 1000);
+
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.addEventListener('input', e => {
+          currentSearch = e.target.value || '';
+          renderSectionsGrid();
+        });
+      }
+
+      const refreshBtn = document.getElementById('refreshBtn');
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', loadStudentPortalData);
+      }
+
+      loadStudentPortalData();
     });
-  }
-
-  fetchStudentLinks();
-});
   </script>
 </body>
 </html>
