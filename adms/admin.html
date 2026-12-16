@@ -1115,16 +1115,43 @@
 
     async function toggleSectionSerentak(key, checkboxEl) {
       const newStatus = checkboxEl.checked ? 'aktif' : 'nonaktif';
+      const isNowEnabled = newStatus === 'aktif';
       checkboxEl.disabled = true;
+
+      cachedSections = cachedSections.map(s =>
+        s.key === key ? Object.assign({}, s, { enabled: isNowEnabled }) : s
+      );
+      cachedLinks = cachedLinks.map(l =>
+        String(l.section || 'OTHER').toUpperCase() === key
+          ? Object.assign({}, l, { status: newStatus })
+          : l
+      );
+
+      renderSectionsManager(cachedSections);
+      renderLinksBySection(cachedLinks);
 
       const res = await apiRequest('toggle_section', { key, status: newStatus });
 
       if (res && res.success) {
+        if (Array.isArray(res.data)) {
+          cachedSections = res.data.map(s =>
+            s.key === key ? Object.assign({}, s, { enabled: isNowEnabled }) : s
+          );
+        }
         showMessage(res.message || `Section ${key} diubah menjadi ${newStatus}`, '#059669');
-        await Promise.all([loadSections(), loadLinks()]);
+        await loadLinks();
       } else {
-        checkboxEl.checked = !checkboxEl.checked;
-        checkboxEl.disabled = false;
+        const revertStatus = isNowEnabled ? 'nonaktif' : 'aktif';
+        cachedSections = cachedSections.map(s =>
+          s.key === key ? Object.assign({}, s, { enabled: !isNowEnabled }) : s
+        );
+        cachedLinks = cachedLinks.map(l =>
+          String(l.section || 'OTHER').toUpperCase() === key
+            ? Object.assign({}, l, { status: revertStatus })
+            : l
+        );
+        renderSectionsManager(cachedSections);
+        renderLinksBySection(cachedLinks);
         showMessage(res?.error || 'Gagal mengubah status section serentak', '#dc2626');
       }
     }
