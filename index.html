@@ -796,248 +796,167 @@
   </div>
 
   <script>
-    function updateClock() {
-      const now = new Date();
-      document.getElementById('liveClock').textContent = now.toLocaleTimeString('id-ID', {
-        hour: '2-digit', minute: '2-digit', second: '2-digit'
-      }) + ' WIB';
-    }
-    updateClock();
-    setInterval(updateClock, 1000);
+   const API_URL = 'https://script.google.com/macros/s/AKfycbyvCirb1oZcVDOSs379u4IaqA8_tR-ROguI1Cx2safZLFcbOJbK2tlyBqvIdV4ro3f8Aw/exec';
 
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyvCirb1oZcVDOSs379u4IaqA8_tR-ROguI1Cx2safZLFcbOJbK2tlyBqvIdV4ro3f8Aw/exec';
+let publicLinks = [];
+let publicSections = [
+  { key: 'TOP',   title: 'Ujian Susulan / Ruang Khusus', badge: 'Utama', enabled: true, order: 1 },
+  { key: 'X',     title: 'Kelas X',                      badge: 'X',     enabled: true, order: 2 },
+  { key: 'XI',    title: 'Kelas XI',                     badge: 'XI',    enabled: true, order: 3 },
+  { key: 'XII',   title: 'Kelas XII',                    badge: 'XII',   enabled: true, order: 4 },
+  { key: 'OTHER', title: 'Ruang Lainnya',                badge: 'Umum',  enabled: true, order: 5 }
+];
+let activeStudentFilter = 'ALL';
+let searchKeyword = '';
 
-    const DEFAULT_SECTIONS = [
-      { key: 'TOP',   title: 'Ujian Susulan / Ruang Khusus', badge: 'Utama', enabled: true, order: 1 },
-      { key: 'X',     title: 'Kelas X',                      badge: 'X',     enabled: true, order: 2 },
-      { key: 'XI',    title: 'Kelas XI',                     badge: 'XI',    enabled: true, order: 3 },
-      { key: 'XII',   title: 'Kelas XII',                    badge: 'XII',   enabled: true, order: 4 },
-      { key: 'OTHER', title: 'Ruang Lainnya',                badge: 'Umum',  enabled: true, order: 5 }
-    ];
+function isActiveStatus(val) {
+  const s = String(val === undefined || val === null ? 'aktif' : val).trim().toLowerCase();
+  return s !== 'nonaktif' && s !== 'false' && s !== '0' && s !== 'mati';
+}
 
-    let lastDataHash = '';
-    let cachedRows = [];
-    let cachedSections = DEFAULT_SECTIONS.slice();
-    let selectedGrade = 'ALL';
+function detectStudentSection(item) {
+  const raw = String(item.section || '').trim().toUpperCase();
+  if (raw === 'TOP' || raw === 'ATAS' || raw === 'CUSTOM') return 'TOP';
+  if (['X', 'XI', 'XII'].includes(raw)) return raw;
 
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
+  const judul = String(item.judul || '').trim().toUpperCase();
+  if (/^XII(\b|[\s\-_./]|\d)/.test(judul)) return 'XII';
+  if (/^XI(\b|[\s\-_./]|\d)/.test(judul)) return 'XI';
+  if (/^X(\b|[\s\-_./]|\d)/.test(judul)) return 'X';
+  return 'OTHER';
+}
 
-    function normalizeSectionKey(val) {
-      const s = String(val || '').trim().toUpperCase();
-      if (['TOP', 'ATAS', 'CUSTOM', 'PRIORITAS', 'UTAMA'].includes(s)) return 'TOP';
-      if (s === 'XII') return 'XII';
-      if (s === 'XI') return 'XI';
-      if (s === 'X') return 'X';
-      return 'OTHER';
-    }
+async function fetchStudentLinks() {
+  try {
+    const url = `${API_URL}?action=get_public_links&_t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const json = await res.json();
 
-    function detectGrade(judul) {
-      const clean = judul.trim().toUpperCase();
-      if (/^XII(\b|[\s\-_./])/.test(clean)) return 'XII';
-      if (/^XI(\b|[\s\-_./])/.test(clean)) return 'XI';
-      if (/^X(\b|[\s\-_./])/.test(clean)) return 'X';
-      return 'OTHER';
-    }
-
-    function resolveEffectiveSection(rawSection, judul) {
-      const norm = normalizeSectionKey(rawSection);
-      if (norm === 'TOP') return 'TOP';
-      if (['X', 'XI', 'XII'].includes(norm)) return norm;
-      return detectGrade(judul) || 'OTHER';
-    }
-
-    function naturalCompare(a, b) {
-      return a.judul.localeCompare(b.judul, 'id', { numeric: true, sensitivity: 'base' });
-    }
-
-    function showToast(title, url) {
-      const toast = document.getElementById("toast");
-      const overlay = document.getElementById("toastOverlay");
-
-      toast.innerHTML = `
-        <div class="toast-badge"><i class="fas fa-rocket"></i></div>
-        <h3>${escapeHtml(title)}</h3>
-        <p>Mengalihkan ke ruang ujian...</p>
-      `;
-
-      overlay.classList.add("show");
-      document.querySelectorAll('.class-btn').forEach(btn => btn.classList.add('loading'));
-
-      setTimeout(() => {
-        overlay.classList.remove("show");
-        document.querySelectorAll('.class-btn').forEach(btn => btn.classList.remove('loading'));
-        window.location.href = url;
-      }, 1200);
-    }
-
-    function convertToPreviewLink(url) {
-      const match = url.match(/https:\/\/docs\.google\.com\/(?:spreadsheets|document)\/d\/([a-zA-Z0-9-_]+)/);
-      return match ? `https://docs.google.com/${url.includes("document") ? "document" : "spreadsheets"}/d/${match[1]}/preview` : url;
-    }
-
-    function hashString(str) {
-      let hash = 0;
-      for (let i = 0; i < str.length; i++) {
-        hash = ((hash << 5) - hash) + str.charCodeAt(i);
-        hash |= 0;
+    if (json && json.success) {
+      if (Array.isArray(json.sections) && json.sections.length > 0) {
+        publicSections = json.sections
+          .map((s, idx) => ({
+            key: String(s.key || '').toUpperCase(),
+            title: s.title || s.key,
+            badge: s.badge || s.key,
+            enabled: s.enabled !== false,
+            order: Number(s.order) || (idx + 1)
+          }))
+          .sort((a, b) => a.order - b.order);
       }
-      return hash;
+
+      const enabledMap = {};
+      publicSections.forEach(s => {
+        enabledMap[s.key] = s.enabled !== false;
+      });
+
+      publicLinks = (json.data || [])
+        .filter(item => {
+          const secKey = detectStudentSection(item);
+          return item.judul && item.link && isActiveStatus(item.status) && enabledMap[secKey] !== false;
+        })
+        .map(item => Object.assign({}, item, { section: detectStudentSection(item) }));
     }
+  } catch (err) {
+    console.error('Gagal memuat data ruang ujian:', err);
+  }
 
-    function createGroupCard(secMeta, items) {
-      items.sort(naturalCompare);
+  renderStudentFilters();
+  renderStudentRooms();
+}
 
-      const card = document.createElement('div');
-      card.className = `group-card ${secMeta.key}-card`;
-      card.innerHTML = `
-        <div class="group-head">
-          <div class="group-head-left">
-            <span class="pill-tag tag-${escapeHtml(secMeta.key)}">${escapeHtml(secMeta.badge || secMeta.key)}</span>
-            <h2>${escapeHtml(secMeta.title)}</h2>
+function getFilteredStudentLinks() {
+  return publicLinks.filter(item => {
+    const matchSec = activeStudentFilter === 'ALL' || item.section === activeStudentFilter;
+    const q = searchKeyword.trim().toLowerCase();
+    const matchSearch = !q || String(item.judul || '').toLowerCase().includes(q);
+    return matchSec && matchSearch;
+  });
+}
+
+function renderStudentFilters() {
+  const filterContainer = document.getElementById('filterButtons') || document.querySelector('.filter-pills');
+  if (!filterContainer) return;
+
+  const totalCount = publicLinks.length;
+  let html = `<button type="button" class="filter-btn ${activeStudentFilter === 'ALL' ? 'active' : ''}" onclick="setStudentFilter('ALL')">Semua <span>${totalCount}</span></button>`;
+
+  publicSections.forEach(sec => {
+    if (sec.enabled === false) return;
+    const count = publicLinks.filter(l => l.section === sec.key).length;
+    if (count === 0 && sec.key !== 'TOP') return;
+    html += `<button type="button" class="filter-btn ${activeStudentFilter === sec.key ? 'active' : ''}" onclick="setStudentFilter('${sec.key}')">${escapeStudentHtml(sec.title)} <span>${count}</span></button>`;
+  });
+
+  filterContainer.innerHTML = html;
+}
+
+function setStudentFilter(key) {
+  activeStudentFilter = key;
+  renderStudentFilters();
+  renderStudentRooms();
+}
+
+function renderStudentRooms() {
+  const container = document.getElementById('sectionsContainer') || document.getElementById('roomsContainer') || document.querySelector('.rooms-wrapper');
+  if (!container) return;
+
+  const filtered = getFilteredStudentLinks();
+  const sectionsToShow = publicSections.filter(sec => {
+    if (sec.enabled === false) return false;
+    if (activeStudentFilter !== 'ALL' && sec.key !== activeStudentFilter) return false;
+    const secItems = filtered.filter(l => l.section === sec.key);
+    return secItems.length > 0;
+  });
+
+  if (sectionsToShow.length === 0) {
+    container.innerHTML = `<div style="text-align:center; padding:28px; font-weight:700; color:#64748b;">Tidak ada ruang ujian yang aktif saat ini.</div>`;
+    return;
+  }
+
+  container.innerHTML = sectionsToShow.map(sec => {
+    const items = filtered.filter(l => l.section === sec.key);
+    const cardsHtml = items.map(item => `
+      <a href="${escapeStudentHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="room-card">
+        <span>${escapeStudentHtml(item.judul)}</span>
+        <i class="fas fa-chevron-right"></i>
+      </a>
+    `).join('');
+
+    return `
+      <section class="grade-card" data-section="${escapeStudentHtml(sec.key)}">
+        <div class="grade-header">
+          <div class="grade-title-wrap">
+            <span class="grade-badge">${escapeStudentHtml(sec.badge)}</span>
+            <h3>${escapeStudentHtml(sec.title)}</h3>
           </div>
-          <span class="group-count">${items.length} ruang</span>
+          <span class="room-count-pill">${items.length} ruang</span>
         </div>
-        <div class="class-grid"></div>
-      `;
+        <div class="rooms-grid">
+          ${cardsHtml}
+        </div>
+      </section>
+    `;
+  }).join('');
+}
 
-      const grid = card.querySelector('.class-grid');
-      items.forEach(item => {
-        const btn = document.createElement('a');
-        btn.className = 'class-btn';
-        btn.href = 'javascript:void(0);';
-        btn.innerHTML = `
-          <span title="${escapeHtml(item.judul)}">${escapeHtml(item.judul)}</span>
-          <span class="arrow-dot"><i class="fas fa-chevron-right"></i></span>
-        `;
-        btn.onclick = () => showToast(item.judul, convertToPreviewLink(item.link));
-        grid.appendChild(btn);
-      });
+function escapeStudentHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = String(str || '');
+  return div.innerHTML;
+}
 
-      return card;
-    }
-
-    function renderGroupedButtons() {
-      const container = document.getElementById('groupsContainer');
-      const query = document.getElementById('examSearch').value.toLowerCase().trim();
-
-      const enabledKeys = new Set(
-        cachedSections.filter(s => s.enabled !== false).map(s => s.key)
-      );
-
-      const activeRows = cachedRows.filter(item => enabledKeys.has(item.section));
-
-      const counts = { ALL: activeRows.length, X: 0, XI: 0, XII: 0 };
-      activeRows.forEach(item => {
-        const g = item.section === 'TOP' ? detectGrade(item.judul) : item.section;
-        if (counts[g] !== undefined) counts[g]++;
-      });
-      document.getElementById('count-ALL').textContent = counts.ALL;
-      document.getElementById('count-X').textContent = counts.X;
-      document.getElementById('count-XI').textContent = counts.XI;
-      document.getElementById('count-XII').textContent = counts.XII;
-
-      const filtered = activeRows.filter(item => {
-        const isTop = item.section === 'TOP';
-        const gradeMatch = item.section === selectedGrade || (isTop && detectGrade(item.judul) === selectedGrade);
-        const matchGrade = selectedGrade === 'ALL' || gradeMatch;
-        const matchQuery = !query || item.judul.toLowerCase().includes(query);
-        return matchGrade && matchQuery;
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="group-card" style="text-align:center; padding: 28px 16px; color: var(--muted); font-size: 0.85rem; font-weight: 700;">
-            Kelas atau ruang ujian tidak tersedia / tidak ditemukan.
-          </div>
-        `;
-        return;
-      }
-
-      const bucketByKey = {};
-      cachedSections.forEach(s => { bucketByKey[s.key] = []; });
-
-      filtered.forEach(item => {
-        if (!bucketByKey[item.section]) bucketByKey[item.section] = [];
-        bucketByKey[item.section].push(item);
-      });
-
-      container.innerHTML = '';
-
-      const orderedSections = cachedSections
-        .slice()
-        .filter(s => s.enabled !== false)
-        .sort((a, b) => (a.order || 99) - (b.order || 99));
-
-      orderedSections.forEach(secMeta => {
-        const items = bucketByKey[secMeta.key] || [];
-        if (items.length === 0) return;
-        container.appendChild(createGroupCard(secMeta, items));
-      });
-    }
-
-    async function loadButtons(force = false) {
-      const container = document.getElementById('groupsContainer');
-      const syncBtn = document.getElementById('syncBtn');
-
-      if (force && syncBtn) syncBtn.querySelector('i').classList.add('fa-spin');
-
-      try {
-        const res = await fetch(`${API_URL}?action=get_public_links&_t=${Date.now()}`);
-        const json = await res.json();
-        if (!json || !json.success) throw new Error(json?.error || 'API error');
-
-        const sections = Array.isArray(json.sections) && json.sections.length > 0
-          ? json.sections
-          : DEFAULT_SECTIONS;
-
-        const rows = (json.data || [])
-          .filter(item => item.judul && item.link && String(item.status || 'aktif').toLowerCase() !== 'nonaktif')
-          .map(item => ({
-            id: String(item.id || '').trim(),
-            judul: String(item.judul || '').trim(),
-            link: String(item.link || '').trim(),
-            created_at: String(item.created_at || '').trim(),
-            status: String(item.status || 'aktif').trim().toLowerCase(),
-            section: resolveEffectiveSection(item.section, item.judul)
-          }));
-
-        const secSig = sections.map(s => `${s.key}:${s.title}:${s.badge}:${s.enabled}:${s.order}`).join('|');
-        const rowsSig = rows.map(r => `${r.id}|${r.judul}|${r.link}|${r.status}|${r.section}`).join(';');
-        const currentHash = hashString(`${secSig}##${rowsSig}`);
-
-        if (currentHash !== lastDataHash || force) {
-          lastDataHash = currentHash;
-          cachedSections = sections;
-          cachedRows = rows;
-          renderGroupedButtons();
-        }
-      } catch (err) {
-        container.innerHTML = '<div class="group-card" style="text-align:center; padding: 22px; color: #dc2626; font-size: 0.85rem; font-weight: 700;">Gagal memuat data ujian.</div>';
-        console.error('Fetch error:', err);
-      } finally {
-        if (syncBtn) syncBtn.querySelector('i').classList.remove('fa-spin');
-      }
-    }
-
-    document.getElementById('gradeTabs').addEventListener('click', (e) => {
-      const btn = e.target.closest('.tab-btn');
-      if (!btn) return;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      selectedGrade = btn.dataset.grade;
-      renderGroupedButtons();
+document.addEventListener('DOMContentLoaded', () => {
+  const searchInput = document.getElementById('searchInput') || document.querySelector('input[type="search"], input[placeholder*="Cari"]');
+  if (searchInput) {
+    searchInput.addEventListener('input', e => {
+      searchKeyword = e.target.value || '';
+      renderStudentRooms();
     });
+  }
 
-    document.getElementById('examSearch').addEventListener('input', renderGroupedButtons);
-
-    document.addEventListener('DOMContentLoaded', () => {
-      loadButtons();
-      setInterval(() => loadButtons(false), 300000);
-    });
+  fetchStudentLinks();
+});
   </script>
 </body>
 </html>
