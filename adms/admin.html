@@ -873,13 +873,43 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyvCirb1oZcVDOSs379u4IaqA8_tR-ROguI1Cx2safZLFcbOJbK2tlyBqvIdV4ro3f8Aw/exec';
 
+    const DEFAULT_SECTIONS = [
+      { key: 'TOP',   title: 'Section Custom (TOP)', badge: 'Utama', enabled: true, order: 1 },
+      { key: 'X',     title: 'Kelas X',              badge: 'X',     enabled: true, order: 2 },
+      { key: 'XI',    title: 'Kelas XI',             badge: 'XI',    enabled: true, order: 3 },
+      { key: 'XII',   title: 'Kelas XII',            badge: 'XII',   enabled: true, order: 4 },
+      { key: 'OTHER', title: 'Ruang Lainnya',        badge: 'Umum',  enabled: true, order: 5 }
+    ];
+
     const messageDiv = document.getElementById('message');
     let sessionToken = localStorage.getItem('sessionToken');
     let currentUsername = localStorage.getItem('currentUsername');
     let cachedLinks = [];
-    let cachedSections = [];
+    let cachedSections = DEFAULT_SECTIONS.slice();
     let activeFilterSection = 'ALL';
-    let expandedSectionKeys = new Set();
+    let expandedSectionKeys = new Set(['OTHER']);
+
+    function detectGradeFromTitle(judul) {
+      const clean = String(judul || '').trim().toUpperCase();
+      if (/^XII(\b|[\s\-_./]|\d)/.test(clean)) return 'XII';
+      if (/^XI(\b|[\s\-_./]|\d)/.test(clean)) return 'XI';
+      if (/^X(\b|[\s\-_./]|\d)/.test(clean)) return 'X';
+      return 'OTHER';
+    }
+
+    function resolveSectionKey(item) {
+      const raw = String(item.section || '').trim().toUpperCase();
+      if (raw === 'TOP' || raw === 'ATAS' || raw === 'CUSTOM') return 'TOP';
+      if (['X', 'XI', 'XII'].includes(raw)) return raw;
+      const detected = detectGradeFromTitle(item.judul);
+      if (detected !== 'OTHER') return detected;
+      return 'OTHER';
+    }
+
+    function isLinkActive(link) {
+      const st = String(link.status || 'aktif').trim().toLowerCase();
+      return st !== 'nonaktif' && st !== 'false' && st !== '0' && st !== 'mati';
+    }
 
     document.addEventListener('DOMContentLoaded', function() {
       if (!sessionToken || !currentUsername) {
@@ -889,6 +919,8 @@
       }
 
       document.getElementById('current-username').textContent = currentUsername;
+      renderSectionsManager(cachedSections);
+      renderAdminFilterPills(cachedSections);
       loadSections();
       loadLinks();
       loadAdmins();
@@ -927,11 +959,8 @@
 
     async function loadSections() {
       const result = await apiRequest('get_sections');
-      if (result && result.success && Array.isArray(result.data)) {
+      if (result && result.success && Array.isArray(result.data) && result.data.length > 0) {
         cachedSections = result.data;
-        if (expandedSectionKeys.size === 0 && cachedSections.length > 0) {
-          expandedSectionKeys.add(cachedSections[0].key);
-        }
         renderSectionsManager(cachedSections);
         syncSectionSelects(cachedSections);
         renderAdminFilterPills(cachedSections);
@@ -961,7 +990,7 @@
       let html = `<button type="button" class="filter-pill-btn ${activeFilterSection === 'ALL' ? 'active' : ''}" data-sec="ALL" onclick="selectAdminSectionFilter('ALL')">Semua (${cachedLinks.length})</button>`;
 
       sections.forEach(sec => {
-        const cnt = cachedLinks.filter(l => String(l.section || 'OTHER').toUpperCase() === sec.key).length;
+        const cnt = cachedLinks.filter(l => resolveSectionKey(l) === sec.key).length;
         const isActive = activeFilterSection === sec.key;
         html += `<button type="button" class="filter-pill-btn ${isActive ? 'active' : ''}" data-sec="${escapeHtml(sec.key)}" onclick="selectAdminSectionFilter('${escapeHtml(sec.key)}')">${escapeHtml(sec.title)} (${cnt})</button>`;
       });
@@ -999,12 +1028,31 @@
     async function autoClassifyLinks() {
       showMessage('Mengelompokkan link ke section X, XI, XII...', '#5e50d6');
       const res = await apiRequest('sync_links_to_sections');
+
+      cachedLinks = cachedLinks.map(l => {
+        const currentExplicit = String(l.section || '').trim().toUpperCase();
+        const nextSec = currentExplicit === 'TOP' ? 'TOP' : detectGradeFromTitle(l.judul);
+        return Object.assign({}, l, { section: nextSec });
+      });
+
+      ['X', 'XI', 'XII'].forEach(k => expandedSectionKeys.add(k));
+      renderAdminFilterPills(cachedSections);
+      renderLinksBySection(cachedLinks);
+
       if (res && res.success) {
         showMessage(res.message || 'Link berhasil dikelompokkan ke section', '#059669');
-        loadLinks();
+        await loadLinks();
       } else {
-        showMessage(res?.error || 'Gagal mengelompokkan link', '#dc2626');
+        showMessage('Link dikelompokkan di tampilan. Jika belum tersimpan di sheet, deploy ulang Code.gs (New version).', '#d97706');
       }
+    }
+
+    function isSectionEffectivelyOn(sec) {
+      const secLinks = cachedLinks.filter(l => resolveSectionKey(l) === sec.key);
+      if (secLinks.length > 0) {
+        return secLinks.some(l => isLinkActive(l));
+      }
+      return sec.enabled !== false;
     }
 
     function renderSectionsManager(sections) {
@@ -1015,8 +1063,8 @@
       }
 
       container.innerHTML = sections.map((sec, idx) => {
-        const isEnabled = sec.enabled !== false;
-        const linkCount = cachedLinks.filter(l => String(l.section || 'OTHER').toUpperCase() === sec.key).length;
+        const isEnabled = isSectionEffectivelyOn(sec);
+        const linkCount = cachedLinks.filter(l => resolveSectionKey(l) === sec.key).length;
 
         return `
           <div class="section-manager-row ${isEnabled ? '' : 'disabled-sec'}" data-key="${escapeHtml(sec.key)}">
@@ -1118,13 +1166,14 @@
       const isNowEnabled = newStatus === 'aktif';
       checkboxEl.disabled = true;
 
+      const prevSections = cachedSections.map(s => Object.assign({}, s));
+      const prevLinks = cachedLinks.map(l => Object.assign({}, l));
+
       cachedSections = cachedSections.map(s =>
         s.key === key ? Object.assign({}, s, { enabled: isNowEnabled }) : s
       );
       cachedLinks = cachedLinks.map(l =>
-        String(l.section || 'OTHER').toUpperCase() === key
-          ? Object.assign({}, l, { status: newStatus })
-          : l
+        resolveSectionKey(l) === key ? Object.assign({}, l, { status: newStatus }) : l
       );
 
       renderSectionsManager(cachedSections);
@@ -1133,26 +1182,24 @@
       const res = await apiRequest('toggle_section', { key, status: newStatus });
 
       if (res && res.success) {
-        if (Array.isArray(res.data)) {
-          cachedSections = res.data.map(s =>
-            s.key === key ? Object.assign({}, s, { enabled: isNowEnabled }) : s
-          );
-        }
         showMessage(res.message || `Section ${key} diubah menjadi ${newStatus}`, '#059669');
         await loadLinks();
       } else {
-        const revertStatus = isNowEnabled ? 'nonaktif' : 'aktif';
-        cachedSections = cachedSections.map(s =>
-          s.key === key ? Object.assign({}, s, { enabled: !isNowEnabled }) : s
-        );
-        cachedLinks = cachedLinks.map(l =>
-          String(l.section || 'OTHER').toUpperCase() === key
-            ? Object.assign({}, l, { status: revertStatus })
-            : l
-        );
-        renderSectionsManager(cachedSections);
-        renderLinksBySection(cachedLinks);
-        showMessage(res?.error || 'Gagal mengubah status section serentak', '#dc2626');
+        // Fallback jika deployment Code.gs lama belum punya toggle_section: ubah link satu per satu
+        const secTargets = prevLinks.filter(l => resolveSectionKey(l) === key);
+        if (secTargets.length > 0 && (!res || String(res.error || '').includes('Action tidak dikenali'))) {
+          for (const item of secTargets) {
+            await apiRequest('toggle_link', { id: item.id, status: newStatus });
+          }
+          showMessage(`Semua link di section ${key} diubah menjadi ${newStatus}`, '#059669');
+          await loadLinks();
+        } else {
+          cachedSections = prevSections;
+          cachedLinks = prevLinks;
+          renderSectionsManager(cachedSections);
+          renderLinksBySection(cachedLinks);
+          showMessage(res?.error || 'Gagal mengubah status section serentak', '#dc2626');
+        }
       }
     }
 
@@ -1164,18 +1211,17 @@
       loading.classList.add('hidden');
 
       if (result && result.success) {
-        cachedLinks = result.data;
-        if (Array.isArray(result.sections)) {
+        cachedLinks = (result.data || []).map(item =>
+          Object.assign({}, item, { section: resolveSectionKey(item) })
+        );
+        if (Array.isArray(result.sections) && result.sections.length > 0) {
           cachedSections = result.sections;
-          if (expandedSectionKeys.size === 0 && cachedSections.length > 0) {
-            expandedSectionKeys.add(cachedSections[0].key);
-          }
           renderSectionsManager(cachedSections);
           syncSectionSelects(cachedSections);
         }
-        document.getElementById('totalLinksCount').textContent = result.data.length;
+        document.getElementById('totalLinksCount').textContent = cachedLinks.length;
         renderAdminFilterPills(cachedSections);
-        renderLinksBySection(result.data);
+        renderLinksBySection(cachedLinks);
       } else {
         showMessage(result?.error || 'Gagal memuat links', '#dc2626');
       }
@@ -1183,35 +1229,22 @@
 
     function renderLinksBySection(links) {
       const stack = document.getElementById('link-sections-stack');
-      const sectionsToRender = cachedSections.length > 0
-        ? cachedSections
-        : [
-            { key: 'TOP', title: 'Section Custom (TOP)', badge: 'Utama', enabled: true },
-            { key: 'X', title: 'Kelas X', badge: 'X', enabled: true },
-            { key: 'XI', title: 'Kelas XI', badge: 'XI', enabled: true },
-            { key: 'XII', title: 'Kelas XII', badge: 'XII', enabled: true },
-            { key: 'OTHER', title: 'Ruang Lainnya', badge: 'Umum', enabled: true }
-          ];
+      const sectionsToRender = cachedSections.length > 0 ? cachedSections : DEFAULT_SECTIONS;
 
       const visibleSections = activeFilterSection === 'ALL'
         ? sectionsToRender
         : sectionsToRender.filter(s => s.key === activeFilterSection);
 
       stack.innerHTML = visibleSections.map(sec => {
-        const secLinks = links.filter(l => String(l.section || 'OTHER').toUpperCase() === sec.key);
-        const activeCount = secLinks.filter(l => {
-          const st = String(l.status || 'aktif').toLowerCase();
-          return st !== 'nonaktif' && st !== 'false' && st !== '0';
-        }).length;
-        const isSecEnabled = sec.enabled !== false;
+        const secLinks = links.filter(l => resolveSectionKey(l) === sec.key);
+        const activeCount = secLinks.filter(l => isLinkActive(l)).length;
+        const isSecEnabled = isSectionEffectivelyOn(sec);
         const isExpanded = expandedSectionKeys.has(sec.key) || activeFilterSection !== 'ALL';
 
         const rowsHtml = secLinks.length > 0
           ? secLinks.map(link => {
               const createdAt = new Date(link.created_at).toLocaleString();
-              const isActive = link.status === undefined || link.status === '' ||
-                               String(link.status).toLowerCase() === 'aktif' ||
-                               link.status === true || link.status === 1;
+              const isActive = isLinkActive(link);
 
               return `
                 <tr data-id="${link.id}" class="${isActive ? '' : 'row-inactive'}">
@@ -1287,15 +1320,20 @@
       const newStatus = checkboxEl.checked ? 'aktif' : 'nonaktif';
       checkboxEl.disabled = true;
 
+      cachedLinks = cachedLinks.map(l =>
+        String(l.id) === String(id) ? Object.assign({}, l, { status: newStatus }) : l
+      );
+      renderSectionsManager(cachedSections);
+      renderLinksBySection(cachedLinks);
+
       const result = await apiRequest('toggle_link', { id, status: newStatus });
 
       if (result && result.success) {
         showMessage(result.message || `Link #${id} diubah menjadi ${newStatus}`, '#059669');
         loadLinks();
       } else {
-        checkboxEl.checked = !checkboxEl.checked;
-        checkboxEl.disabled = false;
         showMessage(result?.error || 'Gagal mengubah status link', '#dc2626');
+        loadLinks();
       }
     }
 
@@ -1306,7 +1344,7 @@
       document.getElementById('edit-id').value = item.id;
       document.getElementById('edit-judul').value = item.judul;
       document.getElementById('edit-link').value = item.link;
-      document.getElementById('edit-section').value = String(item.section || 'OTHER').toUpperCase();
+      document.getElementById('edit-section').value = resolveSectionKey(item);
       document.getElementById('editModal').classList.remove('hidden');
     }
 
